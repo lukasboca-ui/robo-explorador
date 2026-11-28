@@ -1,101 +1,133 @@
 
-/* TELA DE DERROTA */
+/* =================================
+   CONFIGURAÇÕES GERAIS
+================================= */
 
-#tela-game-over {
-    position: fixed;
-    inset: 0;
-    z-index: 99999;
-    display: none;
-    justify-content: center;
-    align-items: center;
-    background: rgba(0, 0, 0, 0.9);
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
     padding: 20px;
+    font-family: Arial, sans-serif;
+    background: #0f172a;
+    color: white;
 }
 
-.game-over-conteudo {
-    background: #1e293b;
-    color: white;
-    padding: 40px 30px;
-    border-radius: 20px;
+header {
     text-align: center;
-    border: 3px solid #ef4444;
-    max-width: 400px;
-    width: 100%;
-    box-shadow: 0 0 35px rgba(239, 68, 68, 0.5);
-    animation: aparecerDerrota 0.3s ease;
+    margin-bottom: 30px;
 }
 
-.game-over-emoji {
-    font-size: 65px;
+header h1 {
+    color: #38bdf8;
+    font-size: 30px;
 }
 
-.game-over-conteudo h1 {
-    color: #ef4444;
-    font-size: 35px;
-    margin: 15px 0;
+header p {
+    color: #cbd5e1;
 }
 
-.game-over-conteudo p {
-    color: white;
-    font-size: 16px;
-    margin-bottom: 25px;
+/* =================================
+   ORGANIZAÇÃO PRINCIPAL
+================================= */
+
+.container {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 30px;
+    max-width: 1200px;
+    margin: auto;
 }
 
-#btn-tentar-novamente {
-    background: #ef4444;
-    color: white;
-    border: none;
-    padding: 14px 25px;
-    border-radius: 10px;
-    font-size: 16px;
-    font-weight: bold;
-    cursor: pointer;
+.painel-info {
+    width: 280px;
+    min-width: 250px;
+    background: #1e293b;
+    padding: 22px;
+    border-radius: 15px;
+    border: 1px solid #334155;
 }
 
-#btn-tentar-novamente:hover {
-    background: #dc2626;
-    transform: scale(1.05);
+.painel-info h2 {
+    color: #38bdf8;
 }
 
-@keyframes aparecerDerrota {
-    from {
-        opacity: 0;
-        transform: scale(0.7);
-    }
-
-    to {
-        opacity: 1;
-        transform: scale(1);
-    }
+.painel-info p {
+    color: #e2e8f0;
+    line-height: 1.5;
 }
 
-/* CORREÇÃO DO MAPA */
+.area-simulacao {
+    text-align: center;
+    min-width: 0;
+}
+
+.area-simulacao h2 {
+    color: #38bdf8;
+}
+
+/* =================================
+   MAPA 10 X 10
+================================= */
 
 #cenario {
     position: relative;
     width: 500px;
     height: 500px;
-    display: block;
-    box-sizing: content-box;
+    min-width: 500px;
+    min-height: 500px;
+    margin: 0 auto;
+    background: #334155;
+    border: 4px solid #64748b;
+    border-radius: 8px;
     overflow: hidden;
 }
+
+/* CASAS DO MAPA */
 
 .celula {
     position: absolute;
     width: 50px;
     height: 50px;
-    box-sizing: border-box;
     display: flex;
-    align-items: center;
     justify-content: center;
+    align-items: center;
+    border: 1px solid #475569;
+    background: #cbd5e1;
+    font-size: 25px;
 }
 
-#robo,
-.drone {
+/* OBSTÁCULOS */
+
+.celula.obstaculo {
+    background: #475569;
+    font-size: 26px;
+}
+
+/* PARTIDA */
+
+.celula.partida {
+    background: #2563eb;
+}
+
+/* DESTINO */
+
+.celula.destino {
+    background: #16a34a;
+    font-size: 28px;
+}
+
+/* =================================
+   ROBÔ
+================================= */
+
+#robo {
     position: absolute;
     width: 50px;
     height: 50px;
-    box-sizing: border-box;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -103,3 +135,165 @@
     transition: top 0.2s, left 0.2s;
 }
 
+.visor-robo {
+    width: 38px;
+    height: 30px;
+    background: #38bdf8;
+    border: 3px solid #075985;
+    border-radius: 10px;
+    display: flex;
+    justify-content: space-evenly;
+    align-items: center;
+    box-shadow: 0 3px 8px #0f172a;
+}
+
+.olho {
+    width: 7px;
+    height: 10px;
+    background: #0f172a;
+    border-radius: 50%;
+}
+
+/* =================================
+   DRONE
+================================= */
+
+.drone {
+    position: absolute;
+    width: 50px;
+    height: 50px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 32px;
+    z-index: 11;
+    transition: top 0.2s, left 0.2s;
+    filter: drop-shadow(0 0 5px orange);
+}
+
+/* =================================
+   BOTÕES
+================================= */
+
+.controles {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+button {
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    background: #0284c7;
+    color: white;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+button:hover {
+    background: #0369a1;
+    transform: scale(1.03);
+}
+
+#btn-pausar {
+    background: #d97706;
+}
+
+#btn-reiniciar {
+    background: #64748b;
+}
+
+#btn-auto {
+    background: #7c3aed;
+}
+
+/* =================================
+   LEGENDA E INSTRUÇÕES
+================================= */
+
+.legenda,
+.instrucoes {
+    margin-top: 25px;
+    padding-top: 12px;
+    border-top: 1px solid #475569;
+}
+
+.legenda h3,
+.instrucoes h3 {
+    color: #38bdf8;
+}
+
+.legenda p,
+.instrucoes p {
+    margin: 8px 0;
+}
+
+/* =================================
+   VITÓRIA
+================================= */
+
+#mensagem-vitoria {
+    margin-top: 20px;
+    padding: 25px;
+    background: #14532d;
+    border: 2px solid #22c55e;
+    border-radius: 12px;
+}
+
+#mensagem-vitoria h2 {
+    color: #86efac;
+}
+
+.oculto {
+    display: none !important;
+}
+
+/* =================================
+   TELA DE DERROTA
+================================= */
+
+#tela-game-over {
+    position: fixed;
+    inset: 0;
+    z-index: 999999;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: rgba(0, 0, 0, 0.92);
+    padding: 20px;
+}
+
+/* =================================
+   RESPONSIVIDADE
+================================= */
+
+@media (max-width: 850px) {
+    .container {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .painel-info {
+        width: 100%;
+        max-width: 500px;
+    }
+
+    .area-simulacao {
+        width: 100%;
+        overflow-x: auto;
+    }
+}
+
+@media (max-width: 540px) {
+    body {
+        padding: 10px;
+    }
+
+    header h1 {
+        font-size: 23px;
+    }
+}
