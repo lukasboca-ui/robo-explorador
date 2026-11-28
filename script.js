@@ -22,6 +22,7 @@ const MAPA_INICIAL = [
 ];
 
 let mapa = [];
+
 let robo = { linha: 0, coluna: 0 };
 let drone = { linha: 4, coluna: 6 };
 let destino = { linha: 9, coluna: 9 };
@@ -41,7 +42,7 @@ let elementoRobo;
 let elementoDrone;
 
 // =====================================
-// INICIAR JOGO
+// INICIAR
 // =====================================
 
 function iniciarJogo() {
@@ -75,7 +76,7 @@ function iniciarJogo() {
 }
 
 // =====================================
-// CRIAR TABULEIRO
+// TABULEIRO
 // =====================================
 
 function criarTabuleiro() {
@@ -109,7 +110,7 @@ function criarTabuleiro() {
 }
 
 // =====================================
-// CRIAR PERSONAGENS
+// PERSONAGENS
 // =====================================
 
 function criarPersonagens() {
@@ -260,7 +261,6 @@ function controlarTeclado(evento) {
 
 function moverRobo(novaLinha, novaColuna) {
     if (!jogoAtivo || jogoTerminou) return;
-
     if (!movimentoValido(novaLinha, novaColuna)) return;
 
     robo.linha = novaLinha;
@@ -297,7 +297,7 @@ function moverRoboAutomatico() {
 }
 
 // =====================================
-// MOVIMENTAR DRONE
+// DRONE
 // =====================================
 
 function moverDrone() {
@@ -337,7 +337,6 @@ function verificarVitoria() {
         mensagem.classList.remove("oculto");
         mensagem.style.display = "block";
 
-        // ESPERA 2 SEGUNDOS ANTES DE REINICIAR
         if (modoAutomatico) {
             reinicioAutomatico = setTimeout(() => {
                 reiniciarJogo(true);
@@ -405,11 +404,17 @@ function iniciarSimulacao(automatico = false) {
     );
 
     if (automatico) {
-        intervaloRobo = setInterval(moverRoboAutomatico, 900);
+        intervaloRobo = setInterval(
+            moverRoboAutomatico,
+            900
+        );
     }
 
-    // VELOCIDADE DO DRONE MANTIDA
-    intervaloDrone = setInterval(moverDrone, 2500);
+    // DRONE MAIS RÁPIDO: 1,5 SEGUNDO
+    intervaloDrone = setInterval(
+        moverDrone,
+        1500
+    );
 }
 
 function iniciarManual() {
