@@ -297,3 +297,79 @@ button:hover {
         font-size: 23px;
     }
 }
+
+/* AJUSTE DA POSIÇÃO DO PAINEL E DO MAPA */
+
+.container {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: flex-start !important;
+    justify-content: center !important;
+    flex-wrap: nowrap !important;
+    gap: 25px;
+}
+
+.painel-info {
+    flex: 0 0 260px;
+    width: 260px;
+}
+
+.area-simulacao {
+    flex: 0 0 500px;
+    width: 500px;
+}
+
+#cenario {
+    position: relative !important;
+    width: 500px !important;
+    height: 500px !important;
+    margin: 0 auto;
+    overflow: hidden;
+}
+
+#cenario .celula {
+    position: absolute !important;
+    width: 50px !important;
+    height: 50px !important;
+    z-index: 1;
+}
+
+#cenario #robo {
+    position: absolute !important;
+    width: 50px !important;
+    height: 50px !important;
+    z-index: 20 !important;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+}
+
+#cenario .visor-robo {
+    display: flex !important;
+    width: 38px;
+    height: 30px;
+    background: #38bdf8;
+    border: 3px solid #075985;
+    border-radius: 10px;
+    align-items: center;
+    justify-content: space-around;
+}
+
+#cenario .olho {
+    width: 7px;
+    height: 10px;
+    background: #0f172a;
+    border-radius: 50%;
+}
+
+#cenario .drone {
+    z-index: 21 !important;
+}
+
+@media (max-width: 850px) {
+    .container {
+        flex-direction: column !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+    }
+}
