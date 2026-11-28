@@ -22,7 +22,6 @@ const MAPA_INICIAL = [
 ];
 
 let mapa = [];
-
 let robo = { linha: 0, coluna: 0 };
 let drone = { linha: 4, coluna: 6 };
 let destino = { linha: 9, coluna: 9 };
@@ -42,7 +41,7 @@ let elementoRobo;
 let elementoDrone;
 
 // =====================================
-// INICIAR
+// INICIAR JOGO
 // =====================================
 
 function iniciarJogo() {
@@ -76,7 +75,7 @@ function iniciarJogo() {
 }
 
 // =====================================
-// TABULEIRO
+// CRIAR TABULEIRO
 // =====================================
 
 function criarTabuleiro() {
@@ -110,7 +109,7 @@ function criarTabuleiro() {
 }
 
 // =====================================
-// PERSONAGENS
+// CRIAR PERSONAGENS
 // =====================================
 
 function criarPersonagens() {
@@ -131,17 +130,11 @@ function criarPersonagens() {
 }
 
 function atualizarPosicoes() {
-    elementoRobo.style.top =
-        `${robo.linha * TAMANHO_CELULA}px`;
+    elementoRobo.style.top = `${robo.linha * TAMANHO_CELULA}px`;
+    elementoRobo.style.left = `${robo.coluna * TAMANHO_CELULA}px`;
 
-    elementoRobo.style.left =
-        `${robo.coluna * TAMANHO_CELULA}px`;
-
-    elementoDrone.style.top =
-        `${drone.linha * TAMANHO_CELULA}px`;
-
-    elementoDrone.style.left =
-        `${drone.coluna * TAMANHO_CELULA}px`;
+    elementoDrone.style.top = `${drone.linha * TAMANHO_CELULA}px`;
+    elementoDrone.style.left = `${drone.coluna * TAMANHO_CELULA}px`;
 }
 
 // =====================================
@@ -150,7 +143,6 @@ function atualizarPosicoes() {
 
 function atualizarPainel() {
     document.getElementById("contador-passos").textContent = passos;
-
     document.getElementById("contador-colisoes").textContent = colisoes;
 
     document.getElementById("modo-texto").textContent =
@@ -197,7 +189,6 @@ function encontrarCaminho(origem, objetivo) {
         const chave = `${linha},${coluna}`;
 
         if (visitados.has(chave)) continue;
-
         visitados.add(chave);
 
         if (
@@ -211,9 +202,7 @@ function encontrarCaminho(origem, objetivo) {
             const novaLinha = linha + direcao[0];
             const novaColuna = coluna + direcao[1];
 
-            if (!movimentoValido(novaLinha, novaColuna)) {
-                continue;
-            }
+            if (!movimentoValido(novaLinha, novaColuna)) continue;
 
             const novaChave = `${novaLinha},${novaColuna}`;
 
@@ -252,9 +241,7 @@ function controlarTeclado(evento) {
 
     evento.preventDefault();
 
-    if (!jogoAtivo || jogoTerminou || modoAutomatico) {
-        return;
-    }
+    if (!jogoAtivo || jogoTerminou || modoAutomatico) return;
 
     let linha = robo.linha;
     let coluna = robo.coluna;
@@ -284,7 +271,6 @@ function moverRobo(novaLinha, novaColuna) {
     atualizarPosicoes();
     atualizarPainel();
 
-    // PRIMEIRO VERIFICA SE CHEGOU AO DESTINO
     if (verificarVitoria()) return;
 
     verificarColisao();
@@ -311,7 +297,7 @@ function moverRoboAutomatico() {
 }
 
 // =====================================
-// DRONE
+// MOVIMENTAR DRONE
 // =====================================
 
 function moverDrone() {
@@ -327,7 +313,6 @@ function moverDrone() {
     drone.coluna = proximo.coluna;
 
     atualizarPosicoes();
-
     verificarColisao();
 }
 
@@ -352,11 +337,11 @@ function verificarVitoria() {
         mensagem.classList.remove("oculto");
         mensagem.style.display = "block";
 
-        // Reinicia após 1 segundo no piloto automático.
+        // ESPERA 2 SEGUNDOS ANTES DE REINICIAR
         if (modoAutomatico) {
             reinicioAutomatico = setTimeout(() => {
                 reiniciarJogo(true);
-            }, 1000);
+            }, 2000);
         }
 
         return true;
@@ -420,17 +405,11 @@ function iniciarSimulacao(automatico = false) {
     );
 
     if (automatico) {
-        intervaloRobo = setInterval(
-            moverRoboAutomatico,
-            900
-        );
+        intervaloRobo = setInterval(moverRoboAutomatico, 900);
     }
 
-    // Velocidade do drone mantida.
-    intervaloDrone = setInterval(
-        moverDrone,
-        2500
-    );
+    // VELOCIDADE DO DRONE MANTIDA
+    intervaloDrone = setInterval(moverDrone, 2500);
 }
 
 function iniciarManual() {
@@ -447,9 +426,7 @@ function iniciarAutomatico() {
 
 function pausarJogo() {
     jogoAtivo = false;
-
     limparIntervalos();
-
     atualizarStatus("Simulação pausada.");
 }
 
@@ -497,7 +474,6 @@ function reiniciarJogo(continuarAutomatico = false) {
     document.getElementById("tela-game-over").style.display = "none";
 
     const mensagem = document.getElementById("mensagem-vitoria");
-
     mensagem.classList.add("oculto");
     mensagem.style.display = "";
 
