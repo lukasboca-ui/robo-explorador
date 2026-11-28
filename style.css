@@ -1,7 +1,7 @@
 
-/* =================================
+/* =====================================
    CONFIGURAÇÕES GERAIS
-================================= */
+===================================== */
 
 * {
     box-sizing: border-box;
@@ -10,9 +10,9 @@
 body {
     margin: 0;
     padding: 20px;
-    font-family: Arial, sans-serif;
     background: #0f172a;
-    color: white;
+    color: #f8fafc;
+    font-family: Arial, sans-serif;
 }
 
 header {
@@ -22,36 +22,45 @@ header {
 
 header h1 {
     color: #38bdf8;
-    font-size: 30px;
+    font-size: 32px;
 }
 
 header p {
     color: #cbd5e1;
+    font-size: 16px;
 }
 
-/* =================================
-   ORGANIZAÇÃO PRINCIPAL
-================================= */
+/* =====================================
+   ORGANIZAÇÃO DA PÁGINA
+===================================== */
 
 .container {
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-    gap: 30px;
+    width: 100%;
     max-width: 1200px;
     margin: auto;
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 30px;
 }
+
+/* =====================================
+   PAINEL DE INFORMAÇÕES
+===================================== */
 
 .painel-info {
+    flex: 0 0 280px;
     width: 280px;
-    min-width: 250px;
-    background: #1e293b;
     padding: 22px;
+    background: #1e293b;
+    border: 1px solid #475569;
     border-radius: 15px;
-    border: 1px solid #334155;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.25);
 }
 
-.painel-info h2 {
+.painel-info h2,
+.painel-info h3 {
     color: #38bdf8;
 }
 
@@ -60,120 +69,9 @@ header p {
     line-height: 1.5;
 }
 
-.area-simulacao {
-    text-align: center;
-    min-width: 0;
-}
-
-.area-simulacao h2 {
-    color: #38bdf8;
-}
-
-/* =================================
-   MAPA 10 X 10
-================================= */
-
-#cenario {
-    position: relative;
-    width: 500px;
-    height: 500px;
-    min-width: 500px;
-    min-height: 500px;
-    margin: 0 auto;
-    background: #334155;
-    border: 4px solid #64748b;
-    border-radius: 8px;
-    overflow: hidden;
-}
-
-/* CASAS DO MAPA */
-
-.celula {
-    position: absolute;
-    width: 50px;
-    height: 50px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    border: 1px solid #475569;
-    background: #cbd5e1;
-    font-size: 25px;
-}
-
-/* OBSTÁCULOS */
-
-.celula.obstaculo {
-    background: #475569;
-    font-size: 26px;
-}
-
-/* PARTIDA */
-
-.celula.partida {
-    background: #2563eb;
-}
-
-/* DESTINO */
-
-.celula.destino {
-    background: #16a34a;
-    font-size: 28px;
-}
-
-/* =================================
-   ROBÔ
-================================= */
-
-#robo {
-    position: absolute;
-    width: 50px;
-    height: 50px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 10;
-    transition: top 0.2s, left 0.2s;
-}
-
-.visor-robo {
-    width: 38px;
-    height: 30px;
-    background: #38bdf8;
-    border: 3px solid #075985;
-    border-radius: 10px;
-    display: flex;
-    justify-content: space-evenly;
-    align-items: center;
-    box-shadow: 0 3px 8px #0f172a;
-}
-
-.olho {
-    width: 7px;
-    height: 10px;
-    background: #0f172a;
-    border-radius: 50%;
-}
-
-/* =================================
-   DRONE
-================================= */
-
-.drone {
-    position: absolute;
-    width: 50px;
-    height: 50px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    font-size: 32px;
-    z-index: 11;
-    transition: top 0.2s, left 0.2s;
-    filter: drop-shadow(0 0 5px orange);
-}
-
-/* =================================
+/* =====================================
    BOTÕES
-================================= */
+===================================== */
 
 .controles {
     display: flex;
@@ -183,7 +81,7 @@ header p {
 }
 
 button {
-    padding: 12px;
+    padding: 12px 15px;
     border: none;
     border-radius: 8px;
     background: #0284c7;
@@ -195,7 +93,7 @@ button {
 }
 
 button:hover {
-    background: #0369a1;
+    filter: brightness(1.15);
     transform: scale(1.03);
 }
 
@@ -211,9 +109,9 @@ button:hover {
     background: #7c3aed;
 }
 
-/* =================================
+/* =====================================
    LEGENDA E INSTRUÇÕES
-================================= */
+===================================== */
 
 .legenda,
 .instrucoes {
@@ -222,19 +120,132 @@ button:hover {
     border-top: 1px solid #475569;
 }
 
-.legenda h3,
-.instrucoes h3 {
-    color: #38bdf8;
-}
-
 .legenda p,
 .instrucoes p {
-    margin: 8px 0;
+    margin: 10px 0;
 }
 
-/* =================================
-   VITÓRIA
-================================= */
+/* =====================================
+   ÁREA DE SIMULAÇÃO
+===================================== */
+
+.area-simulacao {
+    flex: 0 0 520px;
+    width: 520px;
+    text-align: center;
+}
+
+.area-simulacao h2 {
+    color: #38bdf8;
+    margin-top: 0;
+    margin-bottom: 20px;
+}
+
+/* =====================================
+   MAPA 10 X 10
+===================================== */
+
+#cenario {
+    position: relative;
+    width: 500px;
+    height: 500px;
+    margin: 0 auto;
+    padding: 0;
+    background: #cbd5e1;
+    border: 4px solid #64748b;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+/* CASAS */
+
+#cenario .celula {
+    position: absolute;
+    width: 50px;
+    height: 50px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #cbd5e1;
+    border: 1px solid #94a3b8;
+    font-size: 25px;
+}
+
+/* PAREDES */
+
+#cenario .celula.obstaculo {
+    background: #475569;
+    border: 1px solid #64748b;
+    font-size: 25px;
+}
+
+/* PARTIDA */
+
+#cenario .celula.partida {
+    background: #2563eb;
+}
+
+/* DESTINO */
+
+#cenario .celula.destino {
+    background: #16a34a;
+    font-size: 27px;
+}
+
+/* =====================================
+   ROBÔ EXPLORADOR
+===================================== */
+
+#cenario #robo {
+    position: absolute;
+    width: 50px;
+    height: 50px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 20;
+    transition: top 0.2s ease, left 0.2s ease;
+}
+
+.visor-robo {
+    width: 38px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    background: #38bdf8;
+    border: 3px solid #075985;
+    border-radius: 10px;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.5);
+}
+
+.olho {
+    width: 7px;
+    height: 10px;
+    background: #0f172a;
+    border-radius: 50%;
+}
+
+/* =====================================
+   DRONE
+===================================== */
+
+#cenario .drone {
+    position: absolute;
+    width: 50px;
+    height: 50px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 21;
+    font-size: 32px;
+    transition: top 0.2s ease, left 0.2s ease;
+    filter: drop-shadow(0 0 5px orange);
+}
+
+/* =====================================
+   MENSAGEM DE VITÓRIA
+===================================== */
 
 #mensagem-vitoria {
     margin-top: 20px;
@@ -252,9 +263,9 @@ button:hover {
     display: none !important;
 }
 
-/* =================================
+/* =====================================
    TELA DE DERROTA
-================================= */
+===================================== */
 
 #tela-game-over {
     position: fixed;
@@ -263,13 +274,17 @@ button:hover {
     display: flex;
     justify-content: center;
     align-items: center;
-    background: rgba(0, 0, 0, 0.92);
     padding: 20px;
+    background: rgba(0,0,0,0.92);
 }
 
-/* =================================
+#tela-game-over button {
+    background: #ef4444;
+}
+
+/* =====================================
    RESPONSIVIDADE
-================================= */
+===================================== */
 
 @media (max-width: 850px) {
     .container {
@@ -280,10 +295,13 @@ button:hover {
     .painel-info {
         width: 100%;
         max-width: 500px;
+        flex-basis: auto;
     }
 
     .area-simulacao {
         width: 100%;
+        max-width: 520px;
+        flex-basis: auto;
         overflow-x: auto;
     }
 }
@@ -294,82 +312,6 @@ button:hover {
     }
 
     header h1 {
-        font-size: 23px;
-    }
-}
-
-/* AJUSTE DA POSIÇÃO DO PAINEL E DO MAPA */
-
-.container {
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: flex-start !important;
-    justify-content: center !important;
-    flex-wrap: nowrap !important;
-    gap: 25px;
-}
-
-.painel-info {
-    flex: 0 0 260px;
-    width: 260px;
-}
-
-.area-simulacao {
-    flex: 0 0 500px;
-    width: 500px;
-}
-
-#cenario {
-    position: relative !important;
-    width: 500px !important;
-    height: 500px !important;
-    margin: 0 auto;
-    overflow: hidden;
-}
-
-#cenario .celula {
-    position: absolute !important;
-    width: 50px !important;
-    height: 50px !important;
-    z-index: 1;
-}
-
-#cenario #robo {
-    position: absolute !important;
-    width: 50px !important;
-    height: 50px !important;
-    z-index: 20 !important;
-    display: flex !important;
-    align-items: center;
-    justify-content: center;
-}
-
-#cenario .visor-robo {
-    display: flex !important;
-    width: 38px;
-    height: 30px;
-    background: #38bdf8;
-    border: 3px solid #075985;
-    border-radius: 10px;
-    align-items: center;
-    justify-content: space-around;
-}
-
-#cenario .olho {
-    width: 7px;
-    height: 10px;
-    background: #0f172a;
-    border-radius: 50%;
-}
-
-#cenario .drone {
-    z-index: 21 !important;
-}
-
-@media (max-width: 850px) {
-    .container {
-        flex-direction: column !important;
-        flex-wrap: nowrap !important;
-        align-items: center !important;
+        font-size: 24px;
     }
 }
