@@ -160,7 +160,7 @@ button:hover {
     align-items: center;
     justify-content: center;
     z-index: 20;
-    transition: top 0.25s ease, left 0.25s ease;
+    transition: top 0.15s linear, left 0.15s linear;
 }
 
 .visor-robo {
@@ -182,7 +182,7 @@ button:hover {
     border-radius: 50%;
 }
 
-/* DRONE */
+/* DRONE - VELOCIDADE AUMENTADA */
 
 .drone {
     position: absolute;
@@ -194,7 +194,9 @@ button:hover {
     z-index: 21;
     font-size: 30px;
     filter: drop-shadow(0 0 5px orange);
-    transition: top 0.3s ease, left 0.3s ease;
+
+    /* ANIMAÇÃO MUITO MAIS RÁPIDA */
+    transition: top 0.05s linear, left 0.05s linear !important;
 }
 
 /* VITÓRIA */
