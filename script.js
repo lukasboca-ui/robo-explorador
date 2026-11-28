@@ -9,7 +9,7 @@ const TAMANHO = 10;
 const TAMANHO_CELULA = 50;
 
 const VELOCIDADE_ROBO = 900;
-const VELOCIDADE_DRONE = 700;
+const VELOCIDADE_DRONE = 250;
 const TEMPO_REINICIO = 2000;
 
 const MAPA_INICIAL = [
@@ -92,9 +92,6 @@ function criarTabuleiro() {
             const celula = document.createElement("div");
 
             celula.classList.add("celula");
-
-            celula.style.top = `${linha * TAMANHO_CELULA}px`;
-            celula.style.left = `${coluna * TAMANHO_CELULA}px`;
 
             if (mapa[linha][coluna] === 1) {
                 celula.classList.add("obstaculo");
@@ -420,7 +417,6 @@ function iniciarSimulacao(automatico = false) {
         );
     }
 
-    // DRONE MAIS RÁPIDO
     intervaloDrone = setInterval(
         moverDrone,
         VELOCIDADE_DRONE
