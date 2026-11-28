@@ -107,10 +107,10 @@ function desenharMapa() {
             celula.classList.add("celula");
 
             celula.style.position = "absolute";
-            celula.style.width = TAMANHO_CELULA + "px";
-            celula.style.height = TAMANHO_CELULA + "px";
-            celula.style.left = coluna * TAMANHO_CELULA + "px";
-            celula.style.top = linha * TAMANHO_CELULA + "px";
+            celula.style.width = "50px";
+            celula.style.height = "50px";
+            celula.style.left = coluna * 50 + "px";
+            celula.style.top = linha * 50 + "px";
 
             if (valor === 1) celula.classList.add("obstaculo");
 
@@ -346,8 +346,8 @@ function moverDrone() {
 
     let proximo = null;
 
-    // 85% de chance de perseguir o robô
-    if (Math.random() < 0.85) {
+    // 95% de chance de perseguir o robô
+    if (Math.random() < 0.95) {
         const caminho = encontrarCaminho(drone, robo);
 
         if (caminho.length > 0) {
@@ -355,7 +355,7 @@ function moverDrone() {
         }
     }
 
-    // Patrulha aleatória
+    // Movimento aleatório
     if (!proximo) {
         proximo = movimentos[
             Math.floor(Math.random() * movimentos.length)
@@ -382,10 +382,11 @@ function iniciarSimulacao() {
     if (emExecucao || missaoConcluida) return;
 
     emExecucao = true;
+
     atualizarStatus("Exploração iniciada!");
 
-    // DRONE MAIS RÁPIDO: 600 milissegundos
-    intervaloDrone = setInterval(moverDrone, 600);
+    // DRONE MUITO RÁPIDO: 250 MILISSEGUNDOS
+    intervaloDrone = setInterval(moverDrone, 250);
 
     if (modoAutomatico) {
         iniciarIntervaloAutomatico();
