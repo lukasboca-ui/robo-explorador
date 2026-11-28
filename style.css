@@ -1,4 +1,8 @@
 
+/* =====================================
+   1. CONFIGURAÇÕES GERAIS
+===================================== */
+
 * {
     box-sizing: border-box;
 }
@@ -11,6 +15,10 @@ body {
     color: #f8fafc;
     font-family: Arial, sans-serif;
 }
+
+/* =====================================
+   2. CABEÇALHO
+===================================== */
 
 header {
     text-align: center;
@@ -26,6 +34,10 @@ header p {
     color: #cbd5e1;
 }
 
+/* =====================================
+   3. ORGANIZAÇÃO DA PÁGINA
+===================================== */
+
 .container {
     width: 100%;
     max-width: 1150px;
@@ -35,6 +47,10 @@ header p {
     align-items: flex-start;
     gap: 30px;
 }
+
+/* =====================================
+   4. PAINEL DE INFORMAÇÕES
+===================================== */
 
 .painel-info {
     width: 280px;
@@ -54,6 +70,10 @@ header p {
     color: #e2e8f0;
     line-height: 1.5;
 }
+
+/* =====================================
+   5. BOTÕES
+===================================== */
 
 .controles {
     display: flex;
@@ -91,12 +111,20 @@ button:hover {
     background: #7c3aed;
 }
 
+/* =====================================
+   6. LEGENDA E INSTRUÇÕES
+===================================== */
+
 .legenda,
 .instrucoes {
     margin-top: 25px;
     padding-top: 12px;
     border-top: 1px solid #475569;
 }
+
+/* =====================================
+   7. ÁREA DE SIMULAÇÃO
+===================================== */
 
 .area-simulacao {
     width: 520px;
@@ -109,7 +137,9 @@ button:hover {
     margin-top: 0;
 }
 
-/* TABULEIRO */
+/* =====================================
+   8. TABULEIRO
+===================================== */
 
 #cenario {
     position: relative;
@@ -123,7 +153,9 @@ button:hover {
     overflow: hidden;
 }
 
-/* CÉLULAS */
+/* =====================================
+   9. CÉLULAS
+===================================== */
 
 .celula {
     position: absolute;
@@ -150,7 +182,9 @@ button:hover {
     background: #16a34a;
 }
 
-/* ROBÔ */
+/* =====================================
+   10. ROBÔ
+===================================== */
 
 #robo {
     position: absolute;
@@ -160,7 +194,9 @@ button:hover {
     align-items: center;
     justify-content: center;
     z-index: 20;
-    transition: top 0.15s linear, left 0.15s linear;
+
+    /* Movimento suave do robô */
+    transition: top 0.25s linear, left 0.25s linear;
 }
 
 .visor-robo {
@@ -182,7 +218,9 @@ button:hover {
     border-radius: 50%;
 }
 
-/* DRONE - VELOCIDADE AUMENTADA */
+/* =====================================
+   11. DRONE
+===================================== */
 
 .drone {
     position: absolute;
@@ -193,13 +231,16 @@ button:hover {
     justify-content: center;
     z-index: 21;
     font-size: 30px;
+
     filter: drop-shadow(0 0 5px orange);
 
-    /* ANIMAÇÃO MUITO MAIS RÁPIDA */
-    transition: top 0.05s linear, left 0.05s linear !important;
+    /* Velocidade intermediária */
+    transition: top 0.15s linear, left 0.15s linear !important;
 }
 
-/* VITÓRIA */
+/* =====================================
+   12. MENSAGEM DE VITÓRIA
+===================================== */
 
 #mensagem-vitoria {
     margin-top: 20px;
@@ -217,7 +258,9 @@ button:hover {
     display: none !important;
 }
 
-/* DERROTA */
+/* =====================================
+   13. TELA DE DERROTA
+===================================== */
 
 #tela-game-over {
     position: fixed;
@@ -251,7 +294,9 @@ button:hover {
     background: #dc2626;
 }
 
-/* CELULAR */
+/* =====================================
+   14. RESPONSIVIDADE
+===================================== */
 
 @media (max-width: 850px) {
     .container {
