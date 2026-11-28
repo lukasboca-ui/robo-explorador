@@ -1,6 +1,10 @@
 
 document.addEventListener("DOMContentLoaded", iniciarJogo);
 
+// =====================================
+// CONFIGURAÇÕES
+// =====================================
+
 const TAMANHO = 10;
 const TAMANHO_CELULA = 50;
 
@@ -18,6 +22,7 @@ const MAPA_INICIAL = [
 ];
 
 let mapa = [];
+
 let robo = { linha: 0, coluna: 0 };
 let drone = { linha: 4, coluna: 6 };
 let destino = { linha: 9, coluna: 9 };
@@ -35,6 +40,10 @@ let reinicioAutomatico = null;
 
 let elementoRobo;
 let elementoDrone;
+
+// =====================================
+// INICIAR
+// =====================================
 
 function iniciarJogo() {
     mapa = MAPA_INICIAL.map(linha => [...linha]);
@@ -66,6 +75,10 @@ function iniciarJogo() {
     atualizarStatus("Aguardando início...");
 }
 
+// =====================================
+// TABULEIRO
+// =====================================
+
 function criarTabuleiro() {
     const cenario = document.getElementById("cenario");
     cenario.innerHTML = "";
@@ -73,6 +86,7 @@ function criarTabuleiro() {
     for (let linha = 0; linha < TAMANHO; linha++) {
         for (let coluna = 0; coluna < TAMANHO; coluna++) {
             const celula = document.createElement("div");
+
             celula.classList.add("celula");
 
             celula.style.top = `${linha * TAMANHO_CELULA}px`;
@@ -95,6 +109,10 @@ function criarTabuleiro() {
     }
 }
 
+// =====================================
+// PERSONAGENS
+// =====================================
+
 function criarPersonagens() {
     const cenario = document.getElementById("cenario");
 
@@ -115,17 +133,24 @@ function criarPersonagens() {
 function atualizarPosicoes() {
     elementoRobo.style.top =
         `${robo.linha * TAMANHO_CELULA}px`;
+
     elementoRobo.style.left =
         `${robo.coluna * TAMANHO_CELULA}px`;
 
     elementoDrone.style.top =
         `${drone.linha * TAMANHO_CELULA}px`;
+
     elementoDrone.style.left =
         `${drone.coluna * TAMANHO_CELULA}px`;
 }
 
+// =====================================
+// PAINEL
+// =====================================
+
 function atualizarPainel() {
     document.getElementById("contador-passos").textContent = passos;
+
     document.getElementById("contador-colisoes").textContent = colisoes;
 
     document.getElementById("modo-texto").textContent =
@@ -136,13 +161,20 @@ function atualizarStatus(mensagem) {
     document.getElementById("status-texto").textContent = mensagem;
 }
 
+// =====================================
+// MOVIMENTO VÁLIDO
+// =====================================
+
 function movimentoValido(linha, coluna) {
     if (linha < 0 || linha >= TAMANHO) return false;
     if (coluna < 0 || coluna >= TAMANHO) return false;
-    if (mapa[linha][coluna] === 1) return false;
 
-    return true;
+    return mapa[linha][coluna] !== 1;
 }
+
+// =====================================
+// ENCONTRAR CAMINHO
+// =====================================
 
 function encontrarCaminho(origem, objetivo) {
     const fila = [[origem.linha, origem.coluna, []]];
@@ -165,6 +197,7 @@ function encontrarCaminho(origem, objetivo) {
         const chave = `${linha},${coluna}`;
 
         if (visitados.has(chave)) continue;
+
         visitados.add(chave);
 
         if (
@@ -203,6 +236,10 @@ function encontrarCaminho(origem, objetivo) {
     return [];
 }
 
+// =====================================
+// TECLADO
+// =====================================
+
 function controlarTeclado(evento) {
     const teclas = [
         "ArrowUp",
@@ -219,19 +256,24 @@ function controlarTeclado(evento) {
         return;
     }
 
-    let novaLinha = robo.linha;
-    let novaColuna = robo.coluna;
+    let linha = robo.linha;
+    let coluna = robo.coluna;
 
-    if (evento.key === "ArrowUp") novaLinha--;
-    if (evento.key === "ArrowDown") novaLinha++;
-    if (evento.key === "ArrowLeft") novaColuna--;
-    if (evento.key === "ArrowRight") novaColuna++;
+    if (evento.key === "ArrowUp") linha--;
+    if (evento.key === "ArrowDown") linha++;
+    if (evento.key === "ArrowLeft") coluna--;
+    if (evento.key === "ArrowRight") coluna++;
 
-    moverRobo(novaLinha, novaColuna);
+    moverRobo(linha, coluna);
 }
 
+// =====================================
+// MOVIMENTAR ROBÔ
+// =====================================
+
 function moverRobo(novaLinha, novaColuna) {
-    if (jogoTerminou || !jogoAtivo) return;
+    if (!jogoAtivo || jogoTerminou) return;
+
     if (!movimentoValido(novaLinha, novaColuna)) return;
 
     robo.linha = novaLinha;
@@ -242,12 +284,15 @@ function moverRobo(novaLinha, novaColuna) {
     atualizarPosicoes();
     atualizarPainel();
 
+    // PRIMEIRO VERIFICA SE CHEGOU AO DESTINO
+    if (verificarVitoria()) return;
+
     verificarColisao();
-
-    if (jogoTerminou) return;
-
-    verificarVitoria();
 }
+
+// =====================================
+// PILOTO AUTOMÁTICO
+// =====================================
 
 function moverRoboAutomatico() {
     if (!jogoAtivo || jogoTerminou) return;
@@ -265,6 +310,10 @@ function moverRoboAutomatico() {
     moverRobo(proximo.linha, proximo.coluna);
 }
 
+// =====================================
+// DRONE
+// =====================================
+
 function moverDrone() {
     if (!jogoAtivo || jogoTerminou) return;
 
@@ -278,19 +327,13 @@ function moverDrone() {
     drone.coluna = proximo.coluna;
 
     atualizarPosicoes();
+
     verificarColisao();
 }
 
-function verificarColisao() {
-    if (
-        robo.linha === drone.linha &&
-        robo.coluna === drone.coluna
-    ) {
-        colisoes++;
-        atualizarPainel();
-        terminarJogo();
-    }
-}
+// =====================================
+// VITÓRIA
+// =====================================
 
 function verificarVitoria() {
     if (
@@ -304,15 +347,36 @@ function verificarVitoria() {
 
         atualizarStatus("Missão concluída!");
 
-        document.getElementById("mensagem-vitoria")
-            .classList.remove("oculto");
+        const mensagem = document.getElementById("mensagem-vitoria");
 
-        // No automático, reinicia depois de 1 segundo.
+        mensagem.classList.remove("oculto");
+        mensagem.style.display = "block";
+
+        // Reinicia após 1 segundo no piloto automático.
         if (modoAutomatico) {
             reinicioAutomatico = setTimeout(() => {
                 reiniciarJogo(true);
             }, 1000);
         }
+
+        return true;
+    }
+
+    return false;
+}
+
+// =====================================
+// COLISÃO E DERROTA
+// =====================================
+
+function verificarColisao() {
+    if (
+        robo.linha === drone.linha &&
+        robo.coluna === drone.coluna
+    ) {
+        colisoes++;
+        atualizarPainel();
+        terminarJogo();
     }
 }
 
@@ -334,6 +398,10 @@ function terminarJogo() {
         }, 2000);
     }
 }
+
+// =====================================
+// SIMULAÇÃO
+// =====================================
 
 function iniciarSimulacao(automatico = false) {
     if (jogoTerminou) return;
@@ -358,7 +426,7 @@ function iniciarSimulacao(automatico = false) {
         );
     }
 
-    // Mantém a velocidade atual do drone.
+    // Velocidade do drone mantida.
     intervaloDrone = setInterval(
         moverDrone,
         2500
@@ -373,11 +441,21 @@ function iniciarAutomatico() {
     iniciarSimulacao(true);
 }
 
+// =====================================
+// PAUSAR
+// =====================================
+
 function pausarJogo() {
     jogoAtivo = false;
+
     limparIntervalos();
+
     atualizarStatus("Simulação pausada.");
 }
+
+// =====================================
+// LIMPAR TEMPORIZADORES
+// =====================================
 
 function limparIntervalos() {
     if (intervaloRobo !== null) {
@@ -395,6 +473,10 @@ function limparIntervalos() {
         reinicioAutomatico = null;
     }
 }
+
+// =====================================
+// REINICIAR
+// =====================================
 
 function reiniciarJogo(continuarAutomatico = false) {
     limparIntervalos();
@@ -414,8 +496,10 @@ function reiniciarJogo(continuarAutomatico = false) {
 
     document.getElementById("tela-game-over").style.display = "none";
 
-    document.getElementById("mensagem-vitoria")
-        .classList.add("oculto");
+    const mensagem = document.getElementById("mensagem-vitoria");
+
+    mensagem.classList.add("oculto");
+    mensagem.style.display = "";
 
     criarTabuleiro();
     criarPersonagens();
