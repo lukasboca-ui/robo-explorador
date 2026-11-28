@@ -141,17 +141,19 @@ button:hover {
     pointer-events: none;
 }
 
+/* ROBÔ MAIS RÁPIDO */
 #robo {
     z-index: 20;
     font-size: 32px;
-    transition: top 0.3s linear, left 0.3s linear;
+    transition: top 0.18s linear, left 0.18s linear;
 }
 
+/* DRONE MAIS LENTO */
 .drone {
     z-index: 21;
     font-size: 30px;
     filter: drop-shadow(0 0 5px orange);
-    transition: none !important;
+    transition: top 0.65s linear, left 0.65s linear !important;
 }
 
 /* VITÓRIA */
