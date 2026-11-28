@@ -160,29 +160,11 @@ button:hover {
     align-items: center;
     justify-content: center;
     z-index: 20;
-    transition: top 0.25s linear, left 0.25s linear;
+    font-size: 30px;
+    transition: top 0.4s linear, left 0.4s linear;
 }
 
-.visor-robo {
-    width: 38px;
-    height: 30px;
-    display: flex;
-    align-items: center;
-    justify-content: space-around;
-    background: #38bdf8;
-    border: 3px solid #075985;
-    border-radius: 10px;
-    box-shadow: 0 3px 8px #0008;
-}
-
-.olho {
-    width: 7px;
-    height: 10px;
-    background: #0f172a;
-    border-radius: 50%;
-}
-
-/* DRONE - VELOCIDADE MAIS TRANQUILA */
+/* DRONE MAIS LENTO */
 
 .drone {
     position: absolute;
@@ -194,7 +176,7 @@ button:hover {
     z-index: 21;
     font-size: 30px;
     filter: drop-shadow(0 0 5px orange);
-    transition: top 0.25s linear, left 0.25s linear !important;
+    transition: top 0.4s linear, left 0.4s linear !important;
 }
 
 /* VITÓRIA */
