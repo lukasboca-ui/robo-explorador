@@ -8,6 +8,10 @@ document.addEventListener("DOMContentLoaded", iniciarJogo);
 const TAMANHO = 10;
 const TAMANHO_CELULA = 50;
 
+const VELOCIDADE_ROBO = 900;
+const VELOCIDADE_DRONE = 700;
+const TEMPO_REINICIO = 2000;
+
 const MAPA_INICIAL = [
     [2,0,0,1,0,0,0,0,0,0],
     [0,1,0,1,0,1,1,1,0,0],
@@ -42,7 +46,7 @@ let elementoRobo;
 let elementoDrone;
 
 // =====================================
-// INICIAR
+// INICIAR JOGO
 // =====================================
 
 function iniciarJogo() {
@@ -76,7 +80,7 @@ function iniciarJogo() {
 }
 
 // =====================================
-// TABULEIRO
+// CRIAR TABULEIRO
 // =====================================
 
 function criarTabuleiro() {
@@ -131,11 +135,17 @@ function criarPersonagens() {
 }
 
 function atualizarPosicoes() {
-    elementoRobo.style.top = `${robo.linha * TAMANHO_CELULA}px`;
-    elementoRobo.style.left = `${robo.coluna * TAMANHO_CELULA}px`;
+    elementoRobo.style.top =
+        `${robo.linha * TAMANHO_CELULA}px`;
 
-    elementoDrone.style.top = `${drone.linha * TAMANHO_CELULA}px`;
-    elementoDrone.style.left = `${drone.coluna * TAMANHO_CELULA}px`;
+    elementoRobo.style.left =
+        `${robo.coluna * TAMANHO_CELULA}px`;
+
+    elementoDrone.style.top =
+        `${drone.linha * TAMANHO_CELULA}px`;
+
+    elementoDrone.style.left =
+        `${drone.coluna * TAMANHO_CELULA}px`;
 }
 
 // =====================================
@@ -297,7 +307,7 @@ function moverRoboAutomatico() {
 }
 
 // =====================================
-// DRONE
+// MOVIMENTAR DRONE
 // =====================================
 
 function moverDrone() {
@@ -340,7 +350,7 @@ function verificarVitoria() {
         if (modoAutomatico) {
             reinicioAutomatico = setTimeout(() => {
                 reiniciarJogo(true);
-            }, 2000);
+            }, TEMPO_REINICIO);
         }
 
         return true;
@@ -379,7 +389,7 @@ function terminarJogo() {
     if (modoAutomatico) {
         reinicioAutomatico = setTimeout(() => {
             reiniciarJogo(true);
-        }, 2000);
+        }, TEMPO_REINICIO);
     }
 }
 
@@ -406,14 +416,14 @@ function iniciarSimulacao(automatico = false) {
     if (automatico) {
         intervaloRobo = setInterval(
             moverRoboAutomatico,
-            900
+            VELOCIDADE_ROBO
         );
     }
 
-    // DRONE MAIS RÁPIDO: 1,5 SEGUNDO
+    // DRONE MAIS RÁPIDO
     intervaloDrone = setInterval(
         moverDrone,
-        1500
+        VELOCIDADE_DRONE
     );
 }
 

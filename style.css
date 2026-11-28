@@ -260,3 +260,6 @@ button:hover {
         font-size: 24px;
     }
 }
+.drone {
+    transition: top 0.3s linear, left 0.3s linear !important;
+}
