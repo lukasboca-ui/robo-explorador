@@ -113,11 +113,24 @@ button:hover {
     font-size: 25px;
 }
 
-.muro {
-    background: #64748b;
+/* MUROS */
+.obstaculo {
+    background: #64748b !important;
+    border: 2px solid #94a3b8;
 }
 
-.robo,
+/* PARTIDA */
+.partida {
+    background: #0284c7 !important;
+}
+
+/* DESTINO */
+.destino {
+    background: #16a34a !important;
+}
+
+/* ROBÔ E DRONE */
+#robo,
 .drone {
     position: absolute;
     width: 50px;
@@ -128,7 +141,7 @@ button:hover {
     pointer-events: none;
 }
 
-.robo {
+#robo {
     z-index: 20;
     font-size: 32px;
     transition: top 0.6s ease, left 0.6s ease;
@@ -141,6 +154,7 @@ button:hover {
     transition: none !important;
 }
 
+/* VITÓRIA */
 #mensagem-vitoria {
     margin-top: 20px;
     padding: 20px;
@@ -152,6 +166,7 @@ button:hover {
     display: none !important;
 }
 
+/* DERROTA */
 #tela-game-over {
     position: fixed;
     inset: 0;
