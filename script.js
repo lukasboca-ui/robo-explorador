@@ -8,8 +8,8 @@ document.addEventListener("DOMContentLoaded", iniciarJogo);
 const TAMANHO = 10;
 const TAMANHO_CELULA = 50;
 
-const VELOCIDADE_ROBO = 900;
-const VELOCIDADE_DRONE = 250;
+const VELOCIDADE_ROBO = 500;
+const VELOCIDADE_DRONE = 450;
 const TEMPO_REINICIO = 2000;
 
 const MAPA_INICIAL = [
@@ -54,7 +54,6 @@ function mostrarErro(mensagem) {
     if (!aviso) {
         aviso = document.createElement("div");
         aviso.id = "aviso-teste";
-
         aviso.style.position = "fixed";
         aviso.style.bottom = "10px";
         aviso.style.left = "10px";
@@ -65,7 +64,6 @@ function mostrarErro(mensagem) {
         aviso.style.zIndex = "100000";
         aviso.style.borderRadius = "8px";
         aviso.style.fontWeight = "bold";
-
         document.body.appendChild(aviso);
     }
 
