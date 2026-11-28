@@ -1,16 +1,8 @@
-document.addEventListener("DOMContentLoaded", iniciarJogo);
 
-// =====================================
-// 1. CONFIGURAÇÕES
-// =====================================
+document.addEventListener("DOMContentLoaded", iniciarJogo);
 
 const TAMANHO = 10;
 const TAMANHO_CELULA = 50;
-
-// 0 = caminho
-// 1 = muro
-// 2 = partida
-// 3 = destino
 
 const MAPA_INICIAL = [
     [2,0,0,1,0,0,0,0,0,0],
@@ -26,7 +18,6 @@ const MAPA_INICIAL = [
 ];
 
 let mapa = [];
-
 let robo = { linha: 0, coluna: 0 };
 let drone = { linha: 4, coluna: 6 };
 let destino = { linha: 9, coluna: 9 };
@@ -44,10 +35,6 @@ let reinicioAutomatico = null;
 
 let elementoRobo;
 let elementoDrone;
-
-// =====================================
-// 2. INICIAR JOGO
-// =====================================
 
 function iniciarJogo() {
     mapa = MAPA_INICIAL.map(linha => [...linha]);
@@ -79,19 +66,13 @@ function iniciarJogo() {
     atualizarStatus("Aguardando início...");
 }
 
-// =====================================
-// 3. CRIAR TABULEIRO
-// =====================================
-
 function criarTabuleiro() {
     const cenario = document.getElementById("cenario");
-
     cenario.innerHTML = "";
 
     for (let linha = 0; linha < TAMANHO; linha++) {
         for (let coluna = 0; coluna < TAMANHO; coluna++) {
             const celula = document.createElement("div");
-
             celula.classList.add("celula");
 
             celula.style.top = `${linha * TAMANHO_CELULA}px`;
@@ -114,10 +95,6 @@ function criarTabuleiro() {
     }
 }
 
-// =====================================
-// 4. CRIAR ROBÔ E DRONE
-// =====================================
-
 function criarPersonagens() {
     const cenario = document.getElementById("cenario");
 
@@ -138,24 +115,17 @@ function criarPersonagens() {
 function atualizarPosicoes() {
     elementoRobo.style.top =
         `${robo.linha * TAMANHO_CELULA}px`;
-
     elementoRobo.style.left =
         `${robo.coluna * TAMANHO_CELULA}px`;
 
     elementoDrone.style.top =
         `${drone.linha * TAMANHO_CELULA}px`;
-
     elementoDrone.style.left =
         `${drone.coluna * TAMANHO_CELULA}px`;
 }
 
-// =====================================
-// 5. PAINEL DE INFORMAÇÕES
-// =====================================
-
 function atualizarPainel() {
     document.getElementById("contador-passos").textContent = passos;
-
     document.getElementById("contador-colisoes").textContent = colisoes;
 
     document.getElementById("modo-texto").textContent =
@@ -166,26 +136,16 @@ function atualizarStatus(mensagem) {
     document.getElementById("status-texto").textContent = mensagem;
 }
 
-// =====================================
-// 6. VERIFICAR MOVIMENTO
-// =====================================
-
 function movimentoValido(linha, coluna) {
     if (linha < 0 || linha >= TAMANHO) return false;
     if (coluna < 0 || coluna >= TAMANHO) return false;
-
     if (mapa[linha][coluna] === 1) return false;
 
     return true;
 }
 
-// =====================================
-// 7. ENCONTRAR CAMINHO
-// =====================================
-
 function encontrarCaminho(origem, objetivo) {
     const fila = [[origem.linha, origem.coluna, []]];
-
     const visitados = new Set();
 
     const direcoes = [
@@ -205,7 +165,6 @@ function encontrarCaminho(origem, objetivo) {
         const chave = `${linha},${coluna}`;
 
         if (visitados.has(chave)) continue;
-
         visitados.add(chave);
 
         if (
@@ -244,10 +203,6 @@ function encontrarCaminho(origem, objetivo) {
     return [];
 }
 
-// =====================================
-// 8. MOVIMENTAR ROBÔ MANUALMENTE
-// =====================================
-
 function controlarTeclado(evento) {
     const teclas = [
         "ArrowUp",
@@ -275,16 +230,9 @@ function controlarTeclado(evento) {
     moverRobo(novaLinha, novaColuna);
 }
 
-// =====================================
-// 9. MOVIMENTAR ROBÔ
-// =====================================
-
 function moverRobo(novaLinha, novaColuna) {
     if (jogoTerminou || !jogoAtivo) return;
-
-    if (!movimentoValido(novaLinha, novaColuna)) {
-        return;
-    }
+    if (!movimentoValido(novaLinha, novaColuna)) return;
 
     robo.linha = novaLinha;
     robo.coluna = novaColuna;
@@ -300,10 +248,6 @@ function moverRobo(novaLinha, novaColuna) {
 
     verificarVitoria();
 }
-
-// =====================================
-// 10. PILOTO AUTOMÁTICO
-// =====================================
 
 function moverRoboAutomatico() {
     if (!jogoAtivo || jogoTerminou) return;
@@ -321,10 +265,6 @@ function moverRoboAutomatico() {
     moverRobo(proximo.linha, proximo.coluna);
 }
 
-// =====================================
-// 11. MOVIMENTAR DRONE
-// =====================================
-
 function moverDrone() {
     if (!jogoAtivo || jogoTerminou) return;
 
@@ -338,13 +278,8 @@ function moverDrone() {
     drone.coluna = proximo.coluna;
 
     atualizarPosicoes();
-
     verificarColisao();
 }
-
-// =====================================
-// 12. VERIFICAR COLISÃO
-// =====================================
 
 function verificarColisao() {
     if (
@@ -352,15 +287,10 @@ function verificarColisao() {
         robo.coluna === drone.coluna
     ) {
         colisoes++;
-
         atualizarPainel();
         terminarJogo();
     }
 }
-
-// =====================================
-// 13. VERIFICAR VITÓRIA
-// =====================================
 
 function verificarVitoria() {
     if (
@@ -376,12 +306,15 @@ function verificarVitoria() {
 
         document.getElementById("mensagem-vitoria")
             .classList.remove("oculto");
+
+        // No automático, reinicia depois de 1 segundo.
+        if (modoAutomatico) {
+            reinicioAutomatico = setTimeout(() => {
+                reiniciarJogo(true);
+            }, 1000);
+        }
     }
 }
-
-// =====================================
-// 14. TELA DE DERROTA
-// =====================================
 
 function terminarJogo() {
     if (jogoTerminou) return;
@@ -395,17 +328,12 @@ function terminarJogo() {
 
     document.getElementById("tela-game-over").style.display = "flex";
 
-    // No piloto automático, reinicia depois de 2 segundos.
     if (modoAutomatico) {
         reinicioAutomatico = setTimeout(() => {
             reiniciarJogo(true);
         }, 2000);
     }
 }
-
-// =====================================
-// 15. INICIAR SIMULAÇÃO
-// =====================================
 
 function iniciarSimulacao(automatico = false) {
     if (jogoTerminou) return;
@@ -424,23 +352,18 @@ function iniciarSimulacao(automatico = false) {
     );
 
     if (automatico) {
-        // Robô anda a cada 900 milissegundos.
         intervaloRobo = setInterval(
             moverRoboAutomatico,
             900
         );
     }
 
-    // Drone anda somente a cada 2,5 segundos.
+    // Mantém a velocidade atual do drone.
     intervaloDrone = setInterval(
         moverDrone,
         2500
     );
 }
-
-// =====================================
-// 16. BOTÕES
-// =====================================
 
 function iniciarManual() {
     iniciarSimulacao(false);
@@ -452,15 +375,9 @@ function iniciarAutomatico() {
 
 function pausarJogo() {
     jogoAtivo = false;
-
     limparIntervalos();
-
     atualizarStatus("Simulação pausada.");
 }
-
-// =====================================
-// 17. LIMPAR INTERVALOS
-// =====================================
 
 function limparIntervalos() {
     if (intervaloRobo !== null) {
@@ -478,10 +395,6 @@ function limparIntervalos() {
         reinicioAutomatico = null;
     }
 }
-
-// =====================================
-// 18. REINICIAR JOGO
-// =====================================
 
 function reiniciarJogo(continuarAutomatico = false) {
     limparIntervalos();
