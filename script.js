@@ -46,7 +46,7 @@ let elementoRobo;
 let elementoDrone;
 
 // =====================================
-// INICIAR JOGO
+// INICIAR
 // =====================================
 
 function iniciarJogo() {
@@ -56,23 +56,12 @@ function iniciarJogo() {
     criarPersonagens();
     atualizarPainel();
 
-    document.getElementById("btn-iniciar")
-        .addEventListener("click", iniciarManual);
-
-    document.getElementById("btn-pausar")
-        .addEventListener("click", pausarJogo);
-
-    document.getElementById("btn-reiniciar")
-        .addEventListener("click", reiniciarJogo);
-
-    document.getElementById("btn-auto")
-        .addEventListener("click", iniciarAutomatico);
-
-    document.getElementById("btn-jogar-novamente")
-        .addEventListener("click", reiniciarJogo);
-
-    document.getElementById("btn-tentar-novamente")
-        .addEventListener("click", reiniciarJogo);
+    document.getElementById("btn-iniciar").addEventListener("click", iniciarManual);
+    document.getElementById("btn-pausar").addEventListener("click", pausarJogo);
+    document.getElementById("btn-reiniciar").addEventListener("click", reiniciarJogo);
+    document.getElementById("btn-auto").addEventListener("click", iniciarAutomatico);
+    document.getElementById("btn-jogar-novamente").addEventListener("click", reiniciarJogo);
+    document.getElementById("btn-tentar-novamente").addEventListener("click", reiniciarJogo);
 
     document.addEventListener("keydown", controlarTeclado);
 
@@ -87,22 +76,39 @@ function criarTabuleiro() {
     const cenario = document.getElementById("cenario");
     cenario.innerHTML = "";
 
+    // Garante que o cenário seja a referência dos personagens
+    cenario.style.position = "relative";
+    cenario.style.display = "grid";
+    cenario.style.gridTemplateColumns = `repeat(${TAMANHO}, ${TAMANHO_CELULA}px)`;
+    cenario.style.gridTemplateRows = `repeat(${TAMANHO}, ${TAMANHO_CELULA}px)`;
+
     for (let linha = 0; linha < TAMANHO; linha++) {
         for (let coluna = 0; coluna < TAMANHO; coluna++) {
             const celula = document.createElement("div");
 
             celula.classList.add("celula");
 
+            celula.style.width = `${TAMANHO_CELULA}px`;
+            celula.style.height = `${TAMANHO_CELULA}px`;
+            celula.style.gridRow = linha + 1;
+            celula.style.gridColumn = coluna + 1;
+            celula.style.border = "1px solid #475569";
+            celula.style.display = "flex";
+
             if (mapa[linha][coluna] === 1) {
                 celula.classList.add("obstaculo");
+                celula.style.backgroundColor = "#64748b";
+                celula.style.border = "2px solid #94a3b8";
             }
 
             if (mapa[linha][coluna] === 2) {
                 celula.classList.add("partida");
+                celula.style.backgroundColor = "#0284c7";
             }
 
             if (mapa[linha][coluna] === 3) {
                 celula.classList.add("destino");
+                celula.style.backgroundColor = "#16a34a";
             }
 
             cenario.appendChild(celula);
@@ -111,7 +117,7 @@ function criarTabuleiro() {
 }
 
 // =====================================
-// PERSONAGENS
+// CRIAR PERSONAGENS
 // =====================================
 
 function criarPersonagens() {
@@ -121,9 +127,30 @@ function criarPersonagens() {
     elementoRobo.id = "robo";
     elementoRobo.textContent = "🤖";
 
+    // Força a aparência e a posição do robô
+    elementoRobo.style.position = "absolute";
+    elementoRobo.style.width = "50px";
+    elementoRobo.style.height = "50px";
+    elementoRobo.style.display = "flex";
+    elementoRobo.style.alignItems = "center";
+    elementoRobo.style.justifyContent = "center";
+    elementoRobo.style.fontSize = "32px";
+    elementoRobo.style.zIndex = "20";
+    elementoRobo.style.pointerEvents = "none";
+
     elementoDrone = document.createElement("div");
     elementoDrone.classList.add("drone");
     elementoDrone.textContent = "🚁";
+
+    elementoDrone.style.position = "absolute";
+    elementoDrone.style.width = "50px";
+    elementoDrone.style.height = "50px";
+    elementoDrone.style.display = "flex";
+    elementoDrone.style.alignItems = "center";
+    elementoDrone.style.justifyContent = "center";
+    elementoDrone.style.fontSize = "30px";
+    elementoDrone.style.zIndex = "21";
+    elementoDrone.style.pointerEvents = "none";
 
     cenario.appendChild(elementoRobo);
     cenario.appendChild(elementoDrone);
@@ -131,18 +158,16 @@ function criarPersonagens() {
     atualizarPosicoes();
 }
 
+// =====================================
+// ATUALIZAR POSIÇÕES
+// =====================================
+
 function atualizarPosicoes() {
-    elementoRobo.style.top =
-        `${robo.linha * TAMANHO_CELULA}px`;
+    elementoRobo.style.top = `${robo.linha * TAMANHO_CELULA}px`;
+    elementoRobo.style.left = `${robo.coluna * TAMANHO_CELULA}px`;
 
-    elementoRobo.style.left =
-        `${robo.coluna * TAMANHO_CELULA}px`;
-
-    elementoDrone.style.top =
-        `${drone.linha * TAMANHO_CELULA}px`;
-
-    elementoDrone.style.left =
-        `${drone.coluna * TAMANHO_CELULA}px`;
+    elementoDrone.style.top = `${drone.linha * TAMANHO_CELULA}px`;
+    elementoDrone.style.left = `${drone.coluna * TAMANHO_CELULA}px`;
 }
 
 // =====================================
@@ -199,10 +224,7 @@ function encontrarCaminho(origem, objetivo) {
         if (visitados.has(chave)) continue;
         visitados.add(chave);
 
-        if (
-            linha === objetivo.linha &&
-            coluna === objetivo.coluna
-        ) {
+        if (linha === objetivo.linha && coluna === objetivo.coluna) {
             return caminho;
         }
 
@@ -340,7 +362,6 @@ function verificarVitoria() {
         atualizarStatus("Missão concluída!");
 
         const mensagem = document.getElementById("mensagem-vitoria");
-
         mensagem.classList.remove("oculto");
         mensagem.style.display = "block";
 
