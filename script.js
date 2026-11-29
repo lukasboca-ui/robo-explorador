@@ -8,8 +8,8 @@ document.addEventListener("DOMContentLoaded", iniciarJogo);
 const TAMANHO = 10;
 const TAMANHO_CELULA = 50;
 
-const VELOCIDADE_ROBO = 550;
-const VELOCIDADE_DRONE = 700;
+const VELOCIDADE_ROBO = 650;
+const VELOCIDADE_DRONE = 600;
 const TEMPO_REINICIO = 2000;
 
 const MAPA_INICIAL = [
