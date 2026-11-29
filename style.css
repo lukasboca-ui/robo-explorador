@@ -141,14 +141,14 @@ button:hover {
     pointer-events: none;
 }
 
-/* ROBÔ MAIS RÁPIDO */
+/* ROBÔ */
 #robo {
     z-index: 20;
     font-size: 32px;
-    transition: top 0.18s linear, left 0.18s linear;
+    transition: top 0.3s linear, left 0.3s linear;
 }
 
-/* DRONE MAIS LENTO */
+/* DRONE */
 .drone {
     z-index: 21;
     font-size: 30px;
