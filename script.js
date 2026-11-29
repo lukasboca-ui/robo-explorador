@@ -87,13 +87,16 @@ let indiceRota = 0;
 let movimentoPendente = false;
 let droneAnterior = null;
 
-// Histórico do caminho do robô.
+// Caminho real percorrido pelo robô.
 let caminhoRoboPercorrido = [];
 let indiceCaminhoDrone = 0;
 
-// NOVO: caminho fixo do drone até o início da trilha.
+// Rota fixa do drone até a partida do robô.
 let rotaInicialDrone = [];
 let indiceRotaInicialDrone = 0;
+
+// Posição inicial do robô.
+let roboInicial = { linha: 1, coluna: 1 };
 
 // =====================================
 // INICIAR
@@ -712,7 +715,7 @@ function executarMovimentoRobo(novaLinha, novaColuna) {
     robo.linha = novaLinha;
     robo.coluna = novaColuna;
 
-    // Registra o caminho real percorrido pelo robô.
+    // Registra cada posição real percorrida.
     if (modoAutomatico && roboVaiVencer) {
         caminhoRoboPercorrido.push({
             linha: robo.linha,
@@ -870,11 +873,12 @@ function encontrarPosicaoDrone() {
 // =====================================
 
 function moverDroneAtrasDoRobo() {
+    if (!jogoAtivo || jogoTerminou) return;
+
     if (caminhoRoboPercorrido.length === 0) return;
 
     // ETAPA 1:
-    // O drone percorre o caminho fixo até a partida.
-    // Não recalcula o caminho a cada movimento.
+    // Percorre a rota fixa até a posição inicial do robô.
 
     if (indiceRotaInicialDrone < rotaInicialDrone.length) {
         const proximo =
@@ -893,7 +897,9 @@ function moverDroneAtrasDoRobo() {
         atualizarPosicoes();
         verificarColisao();
 
-        // Chegou ao ponto inicial do robô.
+        if (jogoTerminou) return;
+
+        // Quando chega à partida, começa a seguir o rastro.
         if (
             drone.linha === roboInicial.linha &&
             drone.coluna === roboInicial.coluna
@@ -905,7 +911,7 @@ function moverDroneAtrasDoRobo() {
     }
 
     // ETAPA 2:
-    // Segue o rastro exato do robô, na ordem correta.
+    // Segue o rastro do robô continuamente.
 
     if (indiceCaminhoDrone >= caminhoRoboPercorrido.length) {
         return;
@@ -929,11 +935,13 @@ function moverDroneAtrasDoRobo() {
     indiceCaminhoDrone++;
 
     atualizarPosicoes();
+
+    // Se alcançar o robô, termina em derrota.
     verificarColisao();
 }
 
 // =====================================
-// DRONE PERSEGUE O ROBÔ
+// DRONE PERSEGUE O ROBÔ DE FRENTE
 // =====================================
 
 function moverDronePerseguindo() {
@@ -1009,6 +1017,7 @@ function moverDrone() {
         return;
     }
 
+    // Nas rodadas de derrota, persegue de frente.
     moverDronePerseguindo();
 }
 
@@ -1116,12 +1125,6 @@ function terminarJogo() {
         }, TEMPO_REINICIO);
     }
 }
-
-// =====================================
-// POSIÇÃO INICIAL DO ROBÔ
-// =====================================
-
-let roboInicial = { linha: 1, coluna: 1 };
 
 // =====================================
 // PREPARAR MAPA MANUAL
@@ -1241,7 +1244,6 @@ function iniciarSimulacao(automatico = false) {
         batidasNestaRodada = 0;
         rodada++;
 
-        // Registra a posição inicial do robô.
         roboInicial = { ...robo };
 
         caminhoRoboPercorrido = [{
@@ -1251,9 +1253,7 @@ function iniciarSimulacao(automatico = false) {
 
         indiceCaminhoDrone = 0;
 
-        // NOVO:
-        // Calcula uma única rota para o drone chegar à partida.
-        // Ela não será recalculada durante a rodada.
+        // Calcula a rota inicial apenas uma vez.
         if (roboVaiVencer) {
             rotaInicialDrone = encontrarCaminho(
                 drone,
@@ -1264,6 +1264,14 @@ function iniciarSimulacao(automatico = false) {
         }
 
         indiceRotaInicialDrone = 0;
+
+        // Se já estiver na partida, começa a seguir o rastro.
+        if (
+            drone.linha === roboInicial.linha &&
+            drone.coluna === roboInicial.coluna
+        ) {
+            indiceCaminhoDrone = 1;
+        }
 
         atualizarPainel();
 
