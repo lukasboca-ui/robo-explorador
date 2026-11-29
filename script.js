@@ -5,30 +5,37 @@ document.addEventListener("DOMContentLoaded", iniciarJogo);
 // CONFIGURAÇÕES
 // =====================================
 
-const TAMANHO = 10;
-const TAMANHO_CELULA = 50;
+const TAMANHO = 12;
+const TAMANHO_CELULA = 42;
 
-const VELOCIDADE_ROBO = 650;
-const VELOCIDADE_DRONE = 600;
+const VELOCIDADE_ROBO = 550;
+const VELOCIDADE_DRONE_VITORIA = 1000;
+const VELOCIDADE_DRONE_DERROTA = 450;
+
 const TEMPO_REINICIO = 2000;
 
+// Mapa maior: 12 x 12
+
 const MAPA_INICIAL = [
-    [2,0,0,1,0,0,0,0,0,0],
-    [0,1,0,1,0,1,1,1,0,0],
-    [0,1,0,0,0,0,0,1,0,1],
-    [0,1,1,1,1,1,0,1,0,1],
-    [0,0,0,0,0,1,0,0,0,1],
-    [1,1,1,1,0,1,1,1,0,0],
-    [0,0,0,1,0,0,0,0,0,1],
-    [0,1,0,1,1,1,1,1,0,1],
-    [0,1,0,0,0,0,0,0,0,0],
-    [0,0,0,1,1,1,1,1,0,3]
+    [2,0,0,0,0,0,0,0,0,0,0,0],
+    [0,1,1,0,0,0,1,1,0,0,0,0],
+    [0,0,0,0,1,0,0,0,0,1,1,0],
+    [0,1,1,0,1,0,1,1,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,1,0,0],
+    [0,1,0,1,1,0,1,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,1,1,0,0],
+    [0,1,1,0,1,0,0,0,0,0,0,0],
+    [0,0,0,0,1,0,1,1,0,1,0,0],
+    [0,1,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,1,1,0,1,0,0,0,1,0],
+    [0,0,0,0,0,0,0,0,0,0,0,3]
 ];
 
 let mapa = [];
+
 let robo = { linha: 0, coluna: 0 };
-let drone = { linha: 4, coluna: 6 };
-let destino = { linha: 9, coluna: 9 };
+let drone = { linha: 5, coluna: 5 };
+let destino = { linha: 11, coluna: 11 };
 
 let passos = 0;
 let colisoes = 0;
@@ -44,8 +51,60 @@ let reinicioAutomatico = null;
 let elementoRobo;
 let elementoDrone;
 
+let sequenciaCaminhos = 0;
+let caminhoAtual = 0;
+
+let rotaRobo = [];
+let indiceRota = 0;
+
 // =====================================
-// TESTE DE ERRO NA TELA
+// CAMINHOS DO PILOTO AUTOMÁTICO
+// =====================================
+
+// 1 = vitória
+// 2 = derrota
+// 3 = vitória
+// 4 = derrota
+
+const CAMINHOS = [
+    {
+        nome: "Caminho 1 - Vitória",
+        resultado: "vitoria",
+        pontos: [
+            { linha: 0, coluna: 11 },
+            { linha: 11, coluna: 11 }
+        ]
+    },
+    {
+        nome: "Caminho 2 - Derrota",
+        resultado: "derrota",
+        pontos: [
+            { linha: 6, coluna: 0 },
+            { linha: 6, coluna: 11 },
+            { linha: 11, coluna: 11 }
+        ]
+    },
+    {
+        nome: "Caminho 3 - Vitória",
+        resultado: "vitoria",
+        pontos: [
+            { linha: 11, coluna: 0 },
+            { linha: 11, coluna: 11 }
+        ]
+    },
+    {
+        nome: "Caminho 4 - Derrota",
+        resultado: "derrota",
+        pontos: [
+            { linha: 0, coluna: 6 },
+            { linha: 11, coluna: 6 },
+            { linha: 11, coluna: 11 }
+        ]
+    }
+];
+
+// =====================================
+// ERROS
 // =====================================
 
 function mostrarErro(mensagem) {
@@ -120,8 +179,8 @@ function criarTabuleiro() {
     cenario.style.display = "grid";
     cenario.style.gridTemplateColumns = `repeat(${TAMANHO}, ${TAMANHO_CELULA}px)`;
     cenario.style.gridTemplateRows = `repeat(${TAMANHO}, ${TAMANHO_CELULA}px)`;
-    cenario.style.width = "508px";
-    cenario.style.height = "508px";
+    cenario.style.width = `${TAMANHO * TAMANHO_CELULA + 8}px`;
+    cenario.style.height = `${TAMANHO * TAMANHO_CELULA + 8}px`;
 
     for (let linha = 0; linha < TAMANHO; linha++) {
         for (let coluna = 0; coluna < TAMANHO; coluna++) {
@@ -147,7 +206,7 @@ function criarTabuleiro() {
 }
 
 // =====================================
-// CRIAR PERSONAGENS
+// PERSONAGENS
 // =====================================
 
 function criarPersonagens() {
@@ -186,8 +245,16 @@ function atualizarPosicoes() {
 function atualizarPainel() {
     document.getElementById("contador-passos").textContent = passos;
     document.getElementById("contador-colisoes").textContent = colisoes;
+
     document.getElementById("modo-texto").textContent =
         modoAutomatico ? "Piloto Automático" : "Manual";
+
+    if (modoAutomatico && CAMINHOS[caminhoAtual]) {
+        document.getElementById("caminho-texto").textContent =
+            CAMINHOS[caminhoAtual].nome;
+    } else {
+        document.getElementById("caminho-texto").textContent = "Manual";
+    }
 }
 
 function atualizarStatus(mensagem) {
@@ -206,7 +273,7 @@ function movimentoValido(linha, coluna) {
 }
 
 // =====================================
-// CAMINHO
+// ENCONTRAR CAMINHO
 // =====================================
 
 function encontrarCaminho(origem, objetivo) {
@@ -214,7 +281,10 @@ function encontrarCaminho(origem, objetivo) {
     const visitados = new Set();
 
     const direcoes = [
-        [-1, 0], [1, 0], [0, -1], [0, 1]
+        [-1, 0],
+        [1, 0],
+        [0, -1],
+        [0, 1]
     ];
 
     while (fila.length > 0) {
@@ -222,6 +292,7 @@ function encontrarCaminho(origem, objetivo) {
         const chave = `${linha},${coluna}`;
 
         if (visitados.has(chave)) continue;
+
         visitados.add(chave);
 
         if (linha === objetivo.linha && coluna === objetivo.coluna) {
@@ -253,11 +324,49 @@ function encontrarCaminho(origem, objetivo) {
 }
 
 // =====================================
+// MONTAR ROTA COM PONTOS
+// =====================================
+
+function montarRota(pontos) {
+    let rotaCompleta = [];
+
+    let posicaoAtual = {
+        linha: robo.linha,
+        coluna: robo.coluna
+    };
+
+    for (const ponto of pontos) {
+        const trecho = encontrarCaminho(posicaoAtual, ponto);
+
+        if (trecho.length === 0 && (
+            posicaoAtual.linha !== ponto.linha ||
+            posicaoAtual.coluna !== ponto.coluna
+        )) {
+            return [];
+        }
+
+        rotaCompleta.push(...trecho);
+
+        posicaoAtual = {
+            linha: ponto.linha,
+            coluna: ponto.coluna
+        };
+    }
+
+    return rotaCompleta;
+}
+
+// =====================================
 // TECLADO
 // =====================================
 
 function controlarTeclado(evento) {
-    const teclas = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"];
+    const teclas = [
+        "ArrowUp",
+        "ArrowDown",
+        "ArrowLeft",
+        "ArrowRight"
+    ];
 
     if (!teclas.includes(evento.key)) return;
 
@@ -286,6 +395,7 @@ function moverRobo(novaLinha, novaColuna) {
 
     robo.linha = novaLinha;
     robo.coluna = novaColuna;
+
     passos++;
 
     atualizarPosicoes();
@@ -299,15 +409,20 @@ function moverRobo(novaLinha, novaColuna) {
 function moverRoboAutomatico() {
     if (!jogoAtivo || jogoTerminou) return;
 
-    const caminho = encontrarCaminho(robo, destino);
+    if (indiceRota >= rotaRobo.length) {
+        if (!verificarVitoria()) {
+            atualizarStatus("O robô não encontrou o destino!");
+            pausarJogo();
+        }
 
-    if (caminho.length === 0) {
-        atualizarStatus("Não foi possível encontrar o caminho!");
-        pausarJogo();
         return;
     }
 
-    moverRobo(caminho[0].linha, caminho[0].coluna);
+    const proximo = rotaRobo[indiceRota];
+
+    indiceRota++;
+
+    moverRobo(proximo.linha, proximo.coluna);
 }
 
 // =====================================
@@ -317,7 +432,20 @@ function moverRoboAutomatico() {
 function moverDrone() {
     if (!jogoAtivo || jogoTerminou) return;
 
-    if (verificarVitoria()) return;
+    const caminhoEscolhido = CAMINHOS[caminhoAtual];
+
+    // Nos caminhos de vitória, o drone fica patrulhando
+    // longe do robô para permitir que ele complete a missão.
+
+    if (
+        modoAutomatico &&
+        caminhoEscolhido &&
+        caminhoEscolhido.resultado === "vitoria"
+    ) {
+        return;
+    }
+
+    // Nos caminhos de derrota, o drone persegue o robô.
 
     const caminho = encontrarCaminho(drone, robo);
 
@@ -327,6 +455,7 @@ function moverDrone() {
     drone.coluna = caminho[0].coluna;
 
     atualizarPosicoes();
+
     verificarColisao();
 }
 
@@ -358,7 +487,6 @@ function verificarVitoria() {
         return true;
     }
 
-    // MOSTRA A TELA INTEIRA
     mensagem.classList.remove("oculto");
 
     mensagem.style.setProperty("position", "fixed", "important");
@@ -397,12 +525,19 @@ function verificarColisao() {
         return;
     }
 
-    if (robo.linha === drone.linha && robo.coluna === drone.coluna) {
+    if (
+        robo.linha === drone.linha &&
+        robo.coluna === drone.coluna
+    ) {
         colisoes++;
         atualizarPainel();
         terminarJogo();
     }
 }
+
+// =====================================
+// DERROTA
+// =====================================
 
 function terminarJogo() {
     if (jogoTerminou) return;
@@ -435,25 +570,51 @@ function iniciarSimulacao(automatico = false) {
     jogoAtivo = true;
     modoAutomatico = automatico;
 
-    atualizarPainel();
-
-    atualizarStatus(
-        automatico
-            ? "Piloto automático ativado!"
-            : "Simulação iniciada!"
-    );
-
     if (automatico) {
+        caminhoAtual = sequenciaCaminhos % CAMINHOS.length;
+
+        sequenciaCaminhos++;
+
+        const caminhoEscolhido = CAMINHOS[caminhoAtual];
+
+        rotaRobo = montarRota(caminhoEscolhido.pontos);
+        indiceRota = 0;
+
+        if (rotaRobo.length === 0) {
+            atualizarStatus("Não foi possível montar esse caminho!");
+            jogoAtivo = false;
+            return;
+        }
+
+        atualizarStatus(caminhoEscolhido.nome);
+
         intervaloRobo = setInterval(
             moverRoboAutomatico,
             VELOCIDADE_ROBO
         );
+
+        const velocidadeDrone =
+            caminhoEscolhido.resultado === "derrota"
+                ? VELOCIDADE_DRONE_DERROTA
+                : VELOCIDADE_DRONE_VITORIA;
+
+        intervaloDrone = setInterval(
+            moverDrone,
+            velocidadeDrone
+        );
+
+    } else {
+        caminhoAtual = -1;
+
+        atualizarStatus("Simulação iniciada!");
+
+        intervaloDrone = setInterval(
+            moverDrone,
+            VELOCIDADE_DRONE_VITORIA
+        );
     }
 
-    intervaloDrone = setInterval(
-        moverDrone,
-        VELOCIDADE_DRONE
-    );
+    atualizarPainel();
 }
 
 function iniciarManual() {
@@ -461,6 +622,7 @@ function iniciarManual() {
 }
 
 function iniciarAutomatico() {
+    reiniciarJogo(false);
     iniciarSimulacao(true);
 }
 
@@ -470,7 +632,9 @@ function iniciarAutomatico() {
 
 function pausarJogo() {
     jogoAtivo = false;
+
     limparIntervalos();
+
     atualizarStatus("Simulação pausada.");
 }
 
@@ -507,8 +671,8 @@ function reiniciarJogo(continuarAutomatico = false) {
     modoAutomatico = false;
 
     robo = { linha: 0, coluna: 0 };
-    drone = { linha: 4, coluna: 6 };
-    destino = { linha: 9, coluna: 9 };
+    drone = { linha: 5, coluna: 5 };
+    destino = { linha: 11, coluna: 11 };
 
     passos = 0;
     colisoes = 0;
