@@ -271,7 +271,7 @@ function moverDrone() {
     verificarColisao();
 }
 
-// VITÓRIA
+// TELA DE VITÓRIA
 
 function verificarVitoria() {
     if (
@@ -290,9 +290,48 @@ function verificarVitoria() {
 
     atualizarStatus("🏆 MISSÃO CONCLUÍDA!");
 
-    const mensagem = document.getElementById("mensagem-vitoria");
+    let mensagem = document.getElementById("mensagem-vitoria");
+
+    if (!mensagem) {
+        mensagem = document.createElement("div");
+        mensagem.id = "mensagem-vitoria";
+        mensagem.innerHTML = `
+            <h2>🎉 MISSÃO CONCLUÍDA!</h2>
+            <p>O robô chegou à base de recarga!</p>
+            <button id="btn-jogar-novamente">Jogar novamente</button>
+        `;
+        document.body.appendChild(mensagem);
+
+        mensagem.querySelector("button").addEventListener("click", reiniciarJogo);
+    } else {
+        document.body.appendChild(mensagem);
+    }
+
     mensagem.classList.remove("oculto");
-    mensagem.style.display = "flex";
+
+    Object.assign(mensagem.style, {
+        position: "fixed",
+        inset: "0",
+        zIndex: "1000000",
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "center",
+        alignItems: "center",
+        background: "rgba(0, 0, 0, 0.95)",
+        color: "white",
+        textAlign: "center",
+        padding: "20px",
+        borderRadius: "0"
+    });
+
+    mensagem.querySelector("h2").style.cssText =
+        "color:#4ade80;font-size:38px;margin-bottom:15px;";
+
+    mensagem.querySelector("p").style.cssText =
+        "font-size:20px;margin-bottom:25px;";
+
+    mensagem.querySelector("button").style.cssText =
+        "background:#16a34a;padding:15px 25px;font-size:17px;border:0;border-radius:8px;color:white;font-weight:bold;cursor:pointer;";
 
     if (modoAutomatico) {
         reinicioAutomatico = setTimeout(() => {
@@ -424,8 +463,11 @@ function reiniciarJogo(continuarAutomatico = false) {
     document.getElementById("tela-game-over").style.display = "none";
 
     const mensagem = document.getElementById("mensagem-vitoria");
-    mensagem.classList.add("oculto");
-    mensagem.style.display = "";
+
+    if (mensagem) {
+        mensagem.classList.add("oculto");
+        mensagem.style.display = "none";
+    }
 
     criarTabuleiro();
     criarPersonagens();
