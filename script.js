@@ -17,6 +17,8 @@ const VELOCIDADE_DRONE_CACADOR = 850;
 const VELOCIDADE_DRONE_FUGA = 950;
 
 const TEMPO_REINICIO = 2000;
+const TEMPO_ANIMACAO_BATIDA = 400;
+
 const CHANCE_ROBO_BATER = 0.30;
 const CHANCE_ROBO_VENCER = 0.50;
 
@@ -66,12 +68,16 @@ let roboVaiVencer = true;
 let intervaloRobo = null;
 let intervaloDrone = null;
 let reinicioAutomatico = null;
+let temporizadorBatida = null;
 
 let elementoRobo;
 let elementoDrone;
 
 let rotaRobo = [];
 let indiceRota = 0;
+
+let movimentoPendente = false;
+let droneAnterior = null;
 
 // =====================================
 // INICIAR
@@ -316,7 +322,7 @@ function encontrarCaminho(origem, objetivo) {
             break;
         }
 
-        for (const [dl, dc] of direcoes) {
+        for (const [dl, dc] of embaralhar(direcoes)) {
             const novaLinha = atual.linha + dl;
             const novaColuna = atual.coluna + dc;
 
@@ -324,8 +330,7 @@ function encontrarCaminho(origem, objetivo) {
                 continue;
             }
 
-            const chave =
-                `${novaLinha},${novaColuna}`;
+            const chave = `${novaLinha},${novaColuna}`;
 
             if (visitados.has(chave)) continue;
 
@@ -550,7 +555,7 @@ function controlarTeclado(evento) {
 // BATIDA DO ROBÔ
 // =====================================
 
-function roboBateuNaParede() {
+function roboBateuNaParede(novaLinha, novaColuna) {
     batidasRobo++;
     colisoes++;
 
@@ -563,33 +568,32 @@ function roboBateuNaParede() {
 
     elementoRobo.classList.add("bateu-parede");
 
-    setTimeout(() => {
-        if (elementoRobo) {
-            elementoRobo.classList.remove("bateu-parede");
+    movimentoPendente = true;
+
+    temporizadorBatida = setTimeout(() => {
+        if (!jogoAtivo || jogoTerminou) {
+            movimentoPendente = false;
+            return;
         }
-    }, 400);
+
+        elementoRobo.classList.remove("bateu-parede");
+
+        movimentoPendente = false;
+
+        // Depois da animação, o robô vai para o bloco correto.
+        executarMovimentoRobo(novaLinha, novaColuna);
+
+    }, TEMPO_ANIMACAO_BATIDA);
 }
 
 // =====================================
-// MOVIMENTAR ROBÔ
+// EXECUTAR MOVIMENTO DO ROBÔ
 // =====================================
 
-function moverRobo(novaLinha, novaColuna) {
+function executarMovimentoRobo(novaLinha, novaColuna) {
     if (!jogoAtivo || jogoTerminou) return false;
 
     if (!movimentoValido(novaLinha, novaColuna)) {
-        return false;
-    }
-
-    movimentosRobo++;
-
-    if (
-        modoAutomatico &&
-        movimentosRobo % 4 === 0 &&
-        Math.random() < CHANCE_ROBO_BATER
-    ) {
-        roboBateuNaParede();
-        verificarColisao();
         return false;
     }
 
@@ -611,11 +615,38 @@ function moverRobo(novaLinha, novaColuna) {
 }
 
 // =====================================
+// MOVIMENTAR ROBÔ
+// =====================================
+
+function moverRobo(novaLinha, novaColuna) {
+    if (!jogoAtivo || jogoTerminou || movimentoPendente) {
+        return false;
+    }
+
+    if (!movimentoValido(novaLinha, novaColuna)) {
+        return false;
+    }
+
+    movimentosRobo++;
+
+    if (
+        modoAutomatico &&
+        movimentosRobo % 4 === 0 &&
+        Math.random() < CHANCE_ROBO_BATER
+    ) {
+        roboBateuNaParede(novaLinha, novaColuna);
+        return false;
+    }
+
+    return executarMovimentoRobo(novaLinha, novaColuna);
+}
+
+// =====================================
 // ROBÔ AUTOMÁTICO
 // =====================================
 
 function moverRoboAutomatico() {
-    if (!jogoAtivo || jogoTerminou) return;
+    if (!jogoAtivo || jogoTerminou || movimentoPendente) return;
 
     if (indiceRota >= rotaRobo.length) {
         verificarVitoria();
@@ -630,16 +661,35 @@ function moverRoboAutomatico() {
         return;
     }
 
-    // Só avança na rota se o robô realmente se mover.
     const moveu = moverRobo(proximo.linha, proximo.coluna);
 
+    // Se houve batida, a rota só avança depois da animação
+    // e do movimento real.
     if (moveu) {
         indiceRota++;
+    } else if (movimentoPendente) {
+        const indiceAtual = indiceRota;
+
+        const verificarMovimento = setInterval(() => {
+            if (!movimentoPendente || jogoTerminou || !jogoAtivo) {
+                clearInterval(verificarMovimento);
+
+                if (
+                    jogoAtivo &&
+                    !jogoTerminou &&
+                    indiceRota === indiceAtual &&
+                    robo.linha === proximo.linha &&
+                    robo.coluna === proximo.coluna
+                ) {
+                    indiceRota++;
+                }
+            }
+        }, 50);
     }
 }
 
 // =====================================
-// NASCER DRONE NO PONTO MAIS DISTANTE
+// NASCER DRONE LONGE DO ROBÔ
 // =====================================
 
 function encontrarPosicaoDrone() {
@@ -648,6 +698,14 @@ function encontrarPosicaoDrone() {
     for (let linha = 1; linha < tamanho - 1; linha++) {
         for (let coluna = 1; coluna < tamanho - 1; coluna++) {
             if (mapa[linha][coluna] !== 0) continue;
+
+            // Nunca nasce na chegada.
+            if (
+                linha === destino.linha &&
+                coluna === destino.coluna
+            ) {
+                continue;
+            }
 
             if (
                 linha === robo.linha &&
@@ -675,10 +733,9 @@ function encontrarPosicaoDrone() {
         return { linha: 1, coluna: 1 };
     }
 
-    // Agora escolhe somente entre os pontos mais distantes.
-    const maiorDistancia = Math.max(
-        ...posicoes.map(p => p.distancia)
-    );
+    posicoes.sort((a, b) => b.distancia - a.distancia);
+
+    const maiorDistancia = posicoes[0].distancia;
 
     const maisDistantes = posicoes.filter(
         p => p.distancia === maiorDistancia
@@ -695,84 +752,158 @@ function encontrarPosicaoDrone() {
 }
 
 // =====================================
+// DISTÂNCIA ATÉ O ROBÔ
+// =====================================
+
+function distanciaAteRobo(posicao) {
+    const caminho = encontrarCaminho(posicao, robo);
+
+    return caminho.length;
+}
+
+// =====================================
+// DRONE ANDA LIVREMENTE NA VITÓRIA
+// =====================================
+
+function moverDroneLivre() {
+    const direcoes = embaralhar([
+        [-1, 0],
+        [1, 0],
+        [0, -1],
+        [0, 1]
+    ]);
+
+    const movimentos = [];
+
+    for (const [dl, dc] of direcoes) {
+        const linha = drone.linha + dl;
+        const coluna = drone.coluna + dc;
+
+        if (!movimentoValido(linha, coluna)) continue;
+
+        // Não entra no bloco do robô.
+        if (
+            linha === robo.linha &&
+            coluna === robo.coluna
+        ) {
+            continue;
+        }
+
+        // Não ocupa a chegada.
+        if (
+            linha === destino.linha &&
+            coluna === destino.coluna
+        ) {
+            continue;
+        }
+
+        // Evita voltar imediatamente ao bloco anterior.
+        if (
+            droneAnterior &&
+            linha === droneAnterior.linha &&
+            coluna === droneAnterior.coluna
+        ) {
+            continue;
+        }
+
+        // Não escolhe movimentos que aproximem o drone do robô.
+        const distanciaAtual = distanciaAteRobo(drone);
+
+        const distanciaNova = distanciaAteRobo({
+            linha,
+            coluna
+        });
+
+        if (distanciaNova >= distanciaAtual) {
+            movimentos.push({ linha, coluna });
+        }
+    }
+
+    // Se não houver movimento que mantenha distância,
+    // permite qualquer outro corredor livre, sem voltar.
+    if (movimentos.length === 0) {
+        for (const [dl, dc] of direcoes) {
+            const linha = drone.linha + dl;
+            const coluna = drone.coluna + dc;
+
+            if (!movimentoValido(linha, coluna)) continue;
+
+            if (
+                linha === robo.linha &&
+                coluna === robo.coluna
+            ) {
+                continue;
+            }
+
+            if (
+                linha === destino.linha &&
+                coluna === destino.coluna
+            ) {
+                continue;
+            }
+
+            if (
+                droneAnterior &&
+                linha === droneAnterior.linha &&
+                coluna === droneAnterior.coluna
+            ) {
+                continue;
+            }
+
+            movimentos.push({ linha, coluna });
+        }
+    }
+
+    if (movimentos.length === 0) return;
+
+    const escolhido = movimentos[
+        Math.floor(Math.random() * movimentos.length)
+    ];
+
+    droneAnterior = {
+        linha: drone.linha,
+        coluna: drone.coluna
+    };
+
+    drone.linha = escolhido.linha;
+    drone.coluna = escolhido.coluna;
+
+    atualizarPosicoes();
+}
+
+// =====================================
 // DRONE PERSEGUE O ROBÔ
 // =====================================
 
 function moverDrone() {
     if (!jogoAtivo || jogoTerminou) return;
 
-    // RODADA DE PERSEGUIÇÃO:
-    // Sempre calcula o caminho até a posição atual do robô.
-    if (modoAutomatico && !roboVaiVencer) {
-        const rotaAteRobo = encontrarCaminho(drone, robo);
-
-        if (rotaAteRobo.length === 0) return;
-
-        const proximo = rotaAteRobo[0];
-
-        if (!movimentoValido(proximo.linha, proximo.coluna)) {
-            return;
-        }
-
-        drone.linha = proximo.linha;
-        drone.coluna = proximo.coluna;
-
-        atualizarPosicoes();
-        verificarColisao();
-
-        return;
-    }
-
-    // RODADAS DE VITÓRIA:
-    // O drone tenta fugir do robô.
+    // NA RODADA DE VITÓRIA:
+    // O drone anda livremente e não persegue o robô.
     if (modoAutomatico && roboVaiVencer) {
-        const direcoes = [
-            [-1, 0],
-            [1, 0],
-            [0, -1],
-            [0, 1]
-        ];
-
-        const movimentos = direcoes
-            .map(([dl, dc]) => ({
-                linha: drone.linha + dl,
-                coluna: drone.coluna + dc
-            }))
-            .filter(p =>
-                movimentoValido(p.linha, p.coluna) &&
-                !(p.linha === robo.linha && p.coluna === robo.coluna)
-            );
-
-        if (movimentos.length === 0) return;
-
-        movimentos.sort((a, b) => {
-            const distanciaA =
-                Math.abs(a.linha - robo.linha) +
-                Math.abs(a.coluna - robo.coluna);
-
-            const distanciaB =
-                Math.abs(b.linha - robo.linha) +
-                Math.abs(b.coluna - robo.coluna);
-
-            return distanciaB - distanciaA;
-        });
-
-        drone.linha = movimentos[0].linha;
-        drone.coluna = movimentos[0].coluna;
-
-        atualizarPosicoes();
-        verificarColisao();
-
+        moverDroneLivre();
         return;
     }
 
-    // MODO MANUAL: drone persegue o robô.
-    const caminho = encontrarCaminho(drone, robo);
+    // NA RODADA DE DERROTA:
+    // Recalcula o caminho até a posição atual do robô.
+    const rotaAteRobo = encontrarCaminho(drone, robo);
 
-    if (caminho.length === 0) return;
+    if (rotaAteRobo.length === 0) return;
 
-    drone.linha = caminho[0].linha;
-    drone.coluna = caminho[0].coluna;
+    const proximo = rotaAteRobo[0];
+
+    if (!movimentoValido(proximo.linha, proximo.coluna)) {
+        return;
+    }
+
+    droneAnterior = {
+        linha: drone.linha,
+        coluna: drone.coluna
+    };
+
+    drone.linha = proximo.linha;
+    drone.coluna = proximo.coluna;
 
     atualizarPosicoes();
     verificarColisao();
@@ -847,6 +978,11 @@ function verificarColisao() {
         robo.linha === drone.linha &&
         robo.coluna === drone.coluna
     ) {
+        // Na rodada de vitória, o drone não captura o robô.
+        if (modoAutomatico && roboVaiVencer) {
+            return;
+        }
+
         colisoes++;
         atualizarPainel();
         terminarJogo();
@@ -900,6 +1036,9 @@ function prepararMapaManual() {
     passos = 0;
     movimentosRobo = 0;
 
+    movimentoPendente = false;
+    droneAnterior = null;
+
     rotaRobo = [];
     indiceRota = 0;
 
@@ -926,11 +1065,13 @@ function prepararMapaAutomatico() {
         coluna: TAMANHO_AUTO - 2
     };
 
-    // Drone nasce no ponto mais distante do labirinto.
     drone = encontrarPosicaoDrone();
 
     passos = 0;
     movimentosRobo = 0;
+
+    movimentoPendente = false;
+    droneAnterior = null;
 
     rotaRobo = [];
     indiceRota = 0;
@@ -1076,6 +1217,13 @@ function limparIntervalos() {
         clearTimeout(reinicioAutomatico);
         reinicioAutomatico = null;
     }
+
+    if (temporizadorBatida !== null) {
+        clearTimeout(temporizadorBatida);
+        temporizadorBatida = null;
+    }
+
+    movimentoPendente = false;
 }
 
 // =====================================
