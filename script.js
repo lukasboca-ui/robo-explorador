@@ -1,3 +1,4 @@
+
 document.addEventListener("DOMContentLoaded", iniciarJogo);
 
 // =====================================
@@ -18,8 +19,12 @@ const VELOCIDADE_DRONE_FUGA = 950;
 const TEMPO_REINICIO = 2000;
 const TEMPO_ANIMACAO_BATIDA = 400;
 
-const CHANCE_ROBO_BATER = 0.30;
+const CHANCE_ROBO_BATER = 0.15;
 const CHANCE_ROBO_VENCER = 0.50;
+
+const MOVIMENTOS_PARA_SORTEAR_BATIDA = 5;
+const AUMENTO_VELOCIDADE_DRONE = 0.10;
+const AUMENTO_MAXIMO_DRONE = 0.50;
 
 // =====================================
 // MAPA MANUAL ORIGINAL
@@ -56,6 +61,7 @@ let colisoes = 0;
 let vitorias = 0;
 let derrotas = 0;
 let batidasRobo = 0;
+let batidasNestaRodada = 0;
 let rodada = 0;
 let movimentosRobo = 0;
 
@@ -564,6 +570,38 @@ function controlarTeclado(evento) {
 }
 
 // =====================================
+// VELOCIDADE PROGRESSIVA DO DRONE
+// =====================================
+
+function atualizarVelocidadeDroneAutomatico() {
+    if (!modoAutomatico || !jogoAtivo || jogoTerminou) {
+        return;
+    }
+
+    const aumento = Math.min(
+        batidasNestaRodada * AUMENTO_VELOCIDADE_DRONE,
+        AUMENTO_MAXIMO_DRONE
+    );
+
+    const multiplicador = 1 + aumento;
+
+    const velocidadeBase = roboVaiVencer
+        ? VELOCIDADE_DRONE_FUGA
+        : VELOCIDADE_DRONE_CACADOR;
+
+    const novaVelocidade = velocidadeBase / multiplicador;
+
+    if (intervaloDrone !== null) {
+        clearInterval(intervaloDrone);
+    }
+
+    intervaloDrone = setInterval(
+        moverDrone,
+        novaVelocidade
+    );
+}
+
+// =====================================
 // AGENDAR PRÓXIMO MOVIMENTO DO ROBÔ
 // =====================================
 
@@ -586,10 +624,15 @@ function agendarProximoMovimentoRobo(tempo = VELOCIDADE_ROBO) {
 
 function roboBateuNaParede(novaLinha, novaColuna, aoConcluir) {
     batidasRobo++;
+    batidasNestaRodada++;
     colisoes++;
 
     atualizarPainel();
     atualizarStatus("💥 O robô bateu em uma parede!");
+
+    // Cada batida deixa o drone 10% mais rápido.
+    // O aumento máximo é de 50%.
+    atualizarVelocidadeDroneAutomatico();
 
     movimentoPendente = true;
 
@@ -619,8 +662,6 @@ function roboBateuNaParede(novaLinha, novaColuna, aoConcluir) {
 
                 aoConcluir();
 
-                // Só agenda outro movimento depois que
-                // o movimento após a batida terminou.
                 agendarProximoMovimentoRobo();
 
             }, VELOCIDADE_ROBO);
@@ -677,7 +718,7 @@ function moverRobo(novaLinha, novaColuna, aoConcluir = null) {
 
     if (
         modoAutomatico &&
-        movimentosRobo % 4 === 0 &&
+        movimentosRobo % MOVIMENTOS_PARA_SORTEAR_BATIDA === 0 &&
         Math.random() < CHANCE_ROBO_BATER
     ) {
         roboBateuNaParede(
@@ -734,9 +775,6 @@ function moverRoboAutomatico() {
             agendarProximoMovimentoRobo();
         }
     }
-
-    // Se resultado for "pendente", a própria função
-    // da batida agenda o próximo movimento.
 }
 
 // =====================================
@@ -896,13 +934,9 @@ function moverDrone() {
         return;
     }
 
-    // Calcula novamente o caminho a cada movimento.
-    // Assim o drone não fica preso seguindo uma rota antiga.
     const rotaAteRobo = encontrarCaminho(drone, robo);
 
     if (rotaAteRobo.length === 0) {
-        // Se não encontrar caminho, procura uma célula
-        // vizinha que continue sendo acessível.
         const alternativas = embaralhar([
             [-1, 0],
             [1, 0],
@@ -921,8 +955,10 @@ function moverDrone() {
                 robo
             );
 
-            if (caminhoAlternativo.length > 0 ||
-                (linha === robo.linha && coluna === robo.coluna)) {
+            if (
+                caminhoAlternativo.length > 0 ||
+                (linha === robo.linha && coluna === robo.coluna)
+            ) {
                 droneAnterior = {
                     linha: drone.linha,
                     coluna: drone.coluna
@@ -1084,6 +1120,8 @@ function prepararMapaManual() {
     passos = 0;
     movimentosRobo = 0;
 
+    batidasNestaRodada = 0;
+
     movimentoPendente = false;
     droneAnterior = null;
 
@@ -1117,6 +1155,10 @@ function prepararMapaAutomatico() {
 
     passos = 0;
     movimentosRobo = 0;
+
+    // Zera as batidas da rodada para reiniciar
+    // a velocidade do drone.
+    batidasNestaRodada = 0;
 
     movimentoPendente = false;
     droneAnterior = null;
@@ -1162,6 +1204,7 @@ function iniciarSimulacao(automatico = false) {
         roboVaiVencer = Math.random() < CHANCE_ROBO_VENCER;
 
         movimentosRobo = 0;
+        batidasNestaRodada = 0;
         rodada++;
 
         atualizarPainel();
@@ -1174,16 +1217,10 @@ function iniciarSimulacao(automatico = false) {
         elementoDrone.style.transition =
             "top 0.75s linear, left 0.75s linear";
 
-        // Agora o robô usa um único agendamento por vez.
-        // Não existe mais setInterval disputando com a batida.
         agendarProximoMovimentoRobo(100);
 
-        intervaloDrone = setInterval(
-            moverDrone,
-            roboVaiVencer
-                ? VELOCIDADE_DRONE_FUGA
-                : VELOCIDADE_DRONE_CACADOR
-        );
+        // Começa com a velocidade normal do drone.
+        atualizarVelocidadeDroneAutomatico();
 
     } else {
         atualizarStatus("Simulação iniciada!");
@@ -1226,6 +1263,7 @@ function iniciarAutomatico() {
     derrotas = 0;
     colisoes = 0;
     batidasRobo = 0;
+    batidasNestaRodada = 0;
     rodada = 0;
 
     prepararMapaAutomatico();
@@ -1326,6 +1364,7 @@ function reiniciarJogo(continuarAutomatico = false) {
         derrotas = 0;
         colisoes = 0;
         batidasRobo = 0;
+        batidasNestaRodada = 0;
         rodada = 0;
 
         prepararMapaManual();
