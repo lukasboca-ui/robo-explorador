@@ -13,8 +13,8 @@ const CELULA_AUTO = 30;
 
 const VELOCIDADE_ROBO = 550;
 const VELOCIDADE_DRONE_MANUAL = 600;
-const VELOCIDADE_DRONE_CACADOR = 450;
-const VELOCIDADE_DRONE_FUGA = 800;
+const VELOCIDADE_DRONE_CACADOR = 850;
+const VELOCIDADE_DRONE_FUGA = 950;
 
 const TEMPO_REINICIO = 2000;
 const CHANCE_ROBO_BATER = 0.30;
@@ -240,7 +240,6 @@ function gerarLabirinto() {
 
     abrirCaminho(1, 1);
 
-    // Abre algumas paredes para criar caminhos alternativos.
     for (let linha = 1; linha < n - 1; linha++) {
         for (let coluna = 1; coluna < n - 1; coluna++) {
             if (novoMapa[linha][coluna] !== 1) continue;
@@ -317,7 +316,7 @@ function encontrarCaminho(origem, objetivo) {
             break;
         }
 
-        for (const [dl, dc] of embaralhar(direcoes)) {
+        for (const [dl, dc] of direcoes) {
             const novaLinha = atual.linha + dl;
             const novaColuna = atual.coluna + dc;
 
@@ -576,11 +575,10 @@ function roboBateuNaParede() {
 // =====================================
 
 function moverRobo(novaLinha, novaColuna) {
-    if (!jogoAtivo || jogoTerminou) return;
+    if (!jogoAtivo || jogoTerminou) return false;
 
-    // Nunca permite atravessar uma parede.
     if (!movimentoValido(novaLinha, novaColuna)) {
-        return;
+        return false;
     }
 
     movimentosRobo++;
@@ -592,7 +590,7 @@ function moverRobo(novaLinha, novaColuna) {
     ) {
         roboBateuNaParede();
         verificarColisao();
-        return;
+        return false;
     }
 
     robo.linha = novaLinha;
@@ -605,9 +603,11 @@ function moverRobo(novaLinha, novaColuna) {
 
     verificarColisao();
 
-    if (jogoTerminou) return;
+    if (jogoTerminou) return true;
 
     verificarVitoria();
+
+    return true;
 }
 
 // =====================================
@@ -630,13 +630,16 @@ function moverRoboAutomatico() {
         return;
     }
 
-    indiceRota++;
+    // Só avança na rota se o robô realmente se mover.
+    const moveu = moverRobo(proximo.linha, proximo.coluna);
 
-    moverRobo(proximo.linha, proximo.coluna);
+    if (moveu) {
+        indiceRota++;
+    }
 }
 
 // =====================================
-// NASCER DRONE LONGE DO ROBÔ
+// NASCER DRONE NO PONTO MAIS DISTANTE
 // =====================================
 
 function encontrarPosicaoDrone() {
@@ -669,20 +672,21 @@ function encontrarPosicaoDrone() {
     }
 
     if (posicoes.length === 0) {
-        return { linha: 1, coluna: 2 };
+        return { linha: 1, coluna: 1 };
     }
 
-    // Ordena do mais distante para o mais próximo.
-    posicoes.sort((a, b) => b.distancia - a.distancia);
-
-    // Escolhe aleatoriamente entre os pontos mais distantes.
-    const melhores = posicoes.slice(
-        0,
-        Math.min(5, posicoes.length)
+    // Agora escolhe somente entre os pontos mais distantes.
+    const maiorDistancia = Math.max(
+        ...posicoes.map(p => p.distancia)
     );
 
-    const escolhido =
-        melhores[Math.floor(Math.random() * melhores.length)];
+    const maisDistantes = posicoes.filter(
+        p => p.distancia === maiorDistancia
+    );
+
+    const escolhido = maisDistantes[
+        Math.floor(Math.random() * maisDistantes.length)
+    ];
 
     return {
         linha: escolhido.linha,
@@ -698,7 +702,7 @@ function moverDrone() {
     if (!jogoAtivo || jogoTerminou) return;
 
     // RODADA DE PERSEGUIÇÃO:
-    // Recalcula a rota usando a posição ATUAL do robô.
+    // Sempre calcula o caminho até a posição atual do robô.
     if (modoAutomatico && !roboVaiVencer) {
         const rotaAteRobo = encontrarCaminho(drone, robo);
 
@@ -706,7 +710,6 @@ function moverDrone() {
 
         const proximo = rotaAteRobo[0];
 
-        // O drone anda somente uma casa por vez.
         if (!movimentoValido(proximo.linha, proximo.coluna)) {
             return;
         }
@@ -720,8 +723,8 @@ function moverDrone() {
         return;
     }
 
-    // NAS RODADAS DE VITÓRIA:
-    // O drone tenta fugir e manter distância.
+    // RODADAS DE VITÓRIA:
+    // O drone tenta fugir do robô.
     if (modoAutomatico && roboVaiVencer) {
         const direcoes = [
             [-1, 0],
@@ -923,7 +926,7 @@ function prepararMapaAutomatico() {
         coluna: TAMANHO_AUTO - 2
     };
 
-    // O drone nasce longe, em um corredor conectado.
+    // Drone nasce no ponto mais distante do labirinto.
     drone = encontrarPosicaoDrone();
 
     passos = 0;
@@ -980,7 +983,7 @@ function iniciarSimulacao(automatico = false) {
             "top 0.45s linear, left 0.45s linear";
 
         elementoDrone.style.transition =
-            "top 0.45s linear, left 0.45s linear";
+            "top 0.75s linear, left 0.75s linear";
 
         intervaloRobo = setInterval(
             moverRoboAutomatico,
