@@ -13,7 +13,7 @@ const CELULA_AUTO = 30;
 
 const VELOCIDADE_ROBO = 550;
 const VELOCIDADE_DRONE_MANUAL = 600;
-const VELOCIDADE_DRONE_CACADOR = 850;
+const VELOCIDADE_DRONE_CACADOR = 500;
 const VELOCIDADE_DRONE_FUGA = 850;
 
 const TEMPO_REINICIO = 2000;
@@ -1277,7 +1277,6 @@ function iniciarSimulacao(automatico = false) {
         batidasNestaRodada = 0;
         rodada++;
 
-        // Atualiza o segredo para a nova rodada.
         mostrarSegredoP();
 
         roboInicial = { ...robo };
