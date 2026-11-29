@@ -96,21 +96,13 @@ let indiceRotaInicialDrone = 0;
 let roboInicial = { linha: 1, coluna: 1 };
 
 // =====================================
-// SEGREDO F8
+// SEGREDO F9
 // =====================================
 
 const TITULO_ORIGINAL = "Robô Explorador";
-let segredoF8Ativo = false;
+let segredoF9Ativo = false;
 
-document.addEventListener("keydown", function(evento) {
-    if (evento.key !== "F8") return;
-
-    evento.preventDefault();
-
-    if (segredoF8Ativo) return;
-
-    segredoF8Ativo = true;
-
+function mostrarSegredoF9() {
     if (!modoAutomatico || rodada === 0) {
         document.title = "⏳ Aguardando rodada automática";
         return;
@@ -119,19 +111,33 @@ document.addEventListener("keydown", function(evento) {
     document.title = roboVaiVencer
         ? "🟢 SEGREDO: ROBÔ VAI VENCER"
         : "🔴 SEGREDO: ROBÔ VAI PERDER";
-});
+}
 
-document.addEventListener("keyup", function(evento) {
-    if (evento.key !== "F8") return;
+window.addEventListener("keydown", function(evento) {
+    if (evento.code !== "F9" && evento.key !== "F9") return;
 
     evento.preventDefault();
+    evento.stopPropagation();
 
-    segredoF8Ativo = false;
+    if (segredoF9Ativo) return;
+
+    segredoF9Ativo = true;
+
+    mostrarSegredoF9();
+}, true);
+
+window.addEventListener("keyup", function(evento) {
+    if (evento.code !== "F9" && evento.key !== "F9") return;
+
+    evento.preventDefault();
+    evento.stopPropagation();
+
+    segredoF9Ativo = false;
     document.title = TITULO_ORIGINAL;
-});
+}, true);
 
 window.addEventListener("blur", function() {
-    segredoF8Ativo = false;
+    segredoF9Ativo = false;
     document.title = TITULO_ORIGINAL;
 });
 
