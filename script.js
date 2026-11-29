@@ -234,7 +234,6 @@ function moverRobo(novaLinha, novaColuna) {
     atualizarPosicoes();
     atualizarPainel();
 
-    // VERIFICA A VITÓRIA PRIMEIRO
     if (verificarVitoria()) return;
 
     verificarColisao();
@@ -259,7 +258,6 @@ function moverRoboAutomatico() {
 function moverDrone() {
     if (!jogoAtivo || jogoTerminou) return;
 
-    // NÃO PERSEGUE SE O ROBÔ JÁ CHEGOU À BASE
     if (verificarVitoria()) return;
 
     const caminho = encontrarCaminho(drone, robo);
@@ -270,7 +268,6 @@ function moverDrone() {
     drone.coluna = caminho[0].coluna;
 
     atualizarPosicoes();
-
     verificarColisao();
 }
 
@@ -294,9 +291,8 @@ function verificarVitoria() {
     atualizarStatus("🏆 MISSÃO CONCLUÍDA!");
 
     const mensagem = document.getElementById("mensagem-vitoria");
-
     mensagem.classList.remove("oculto");
-    mensagem.style.display = "block";
+    mensagem.style.display = "flex";
 
     if (modoAutomatico) {
         reinicioAutomatico = setTimeout(() => {

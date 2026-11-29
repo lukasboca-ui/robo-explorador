@@ -150,16 +150,45 @@ button:hover {
     transition: top 0.9s linear, left 0.9s linear !important;
 }
 
+/* TELA DE VITÓRIA */
+
 #mensagem-vitoria {
-    margin-top: 20px;
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: rgba(0, 0, 0, 0.92);
+    color: white;
+    text-align: center;
     padding: 20px;
-    background: #166534;
-    border-radius: 10px;
+    border-radius: 0;
+}
+
+#mensagem-vitoria h2 {
+    color: #4ade80;
+    font-size: 38px;
+    margin-bottom: 15px;
+}
+
+#mensagem-vitoria p {
+    font-size: 20px;
+    margin-bottom: 25px;
+}
+
+#mensagem-vitoria button {
+    background: #16a34a;
+    padding: 15px 25px;
+    font-size: 17px;
 }
 
 .oculto {
     display: none !important;
 }
+
+/* TELA DE DERROTA */
 
 #tela-game-over {
     position: fixed;
