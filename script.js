@@ -14,13 +14,13 @@ const CELULA_AUTO = 30;
 const VELOCIDADE_ROBO = 550;
 const VELOCIDADE_DRONE_MANUAL = 600;
 const VELOCIDADE_DRONE_CACADOR = 850;
-const VELOCIDADE_DRONE_FUGA = 950;
+const VELOCIDADE_DRONE_FUGA = 850;
 
 const TEMPO_REINICIO = 2000;
 const TEMPO_ANIMACAO_BATIDA = 400;
 
-// 15% de chance de batida a cada 5 movimentos.
-const CHANCE_ROBO_BATER = 0.15;
+// 20% de chance de batida a cada 5 movimentos.
+const CHANCE_ROBO_BATER = 0.20;
 const CHANCE_ROBO_VENCER = 0.50;
 
 const MOVIMENTOS_PARA_SORTEAR_BATIDA = 5;
@@ -88,6 +88,12 @@ let indiceRota = 0;
 
 let movimentoPendente = false;
 let droneAnterior = null;
+
+// Caminho que o robô já percorreu.
+let caminhoRoboPercorrido = [];
+
+// Próxima posição do caminho que o drone deve seguir.
+let indiceCaminhoDrone = 0;
 
 // =====================================
 // INICIAR
@@ -706,6 +712,14 @@ function executarMovimentoRobo(novaLinha, novaColuna) {
     robo.linha = novaLinha;
     robo.coluna = novaColuna;
 
+    // Guarda cada posição percorrida pelo robô.
+    if (modoAutomatico && roboVaiVencer) {
+        caminhoRoboPercorrido.push({
+            linha: robo.linha,
+            coluna: robo.coluna
+        });
+    }
+
     passos++;
 
     atualizarPosicoes();
@@ -852,130 +866,75 @@ function encontrarPosicaoDrone() {
 }
 
 // =====================================
-// DISTÂNCIA ATÉ O ROBÔ
+// DRONE SEGUE O CAMINHO DO ROBÔ
 // =====================================
 
-function distanciaAteRobo(posicao) {
-    const caminho = encontrarCaminho(posicao, robo);
+function moverDroneAtrasDoRobo() {
+    if (caminhoRoboPercorrido.length === 0) return;
 
+    const inicio = caminhoRoboPercorrido[0];
+
+    // Primeiro, o drone encontra o ponto de partida do robô.
     if (
-        posicao.linha === robo.linha &&
-        posicao.coluna === robo.coluna
+        drone.linha !== inicio.linha ||
+        drone.coluna !== inicio.coluna
     ) {
-        return 0;
-    }
+        const caminhoAteInicio = encontrarCaminho(
+            drone,
+            inicio
+        );
 
-    if (caminho.length === 0) {
-        return -1;
-    }
+        if (caminhoAteInicio.length === 0) return;
 
-    return caminho.length;
-}
+        const proximo = caminhoAteInicio[0];
 
-// =====================================
-// DRONE FOGE DO ROBÔ
-// =====================================
+        drone.linha = proximo.linha;
+        drone.coluna = proximo.coluna;
 
-function moverDroneLivre() {
-    const direcoes = embaralhar([
-        [-1, 0],
-        [1, 0],
-        [0, -1],
-        [0, 1]
-    ]);
-
-    const distanciaAtual = distanciaAteRobo(drone);
-
-    const movimentos = [];
-
-    for (const [dl, dc] of direcoes) {
-        const linha = drone.linha + dl;
-        const coluna = drone.coluna + dc;
-
-        if (!movimentoValido(linha, coluna)) continue;
+        atualizarPosicoes();
+        verificarColisao();
 
         if (
-            linha === robo.linha &&
-            coluna === robo.coluna
+            drone.linha === inicio.linha &&
+            drone.coluna === inicio.coluna
         ) {
-            continue;
+            indiceCaminhoDrone = 1;
         }
 
-        const posicaoNova = { linha, coluna };
-        const distanciaNova = distanciaAteRobo(posicaoNova);
-
-        if (distanciaNova < 0) continue;
-
-        movimentos.push({
-            linha,
-            coluna,
-            distancia: distanciaNova,
-            voltou: droneAnterior &&
-                linha === droneAnterior.linha &&
-                coluna === droneAnterior.coluna
-        });
-    }
-
-    if (movimentos.length === 0) {
         return;
     }
 
-    // Primeiro tenta escolher uma posição mais distante do robô.
-    const maiorDistancia = Math.max(
-        ...movimentos.map(m => m.distancia)
-    );
-
-    let melhoresMovimentos = movimentos.filter(
-        m => m.distancia === maiorDistancia
-    );
-
-    // Evita voltar para a posição anterior quando houver alternativa.
-    const semVoltar = melhoresMovimentos.filter(
-        m => !m.voltou
-    );
-
-    if (semVoltar.length > 0) {
-        melhoresMovimentos = semVoltar;
+    // Depois, segue exatamente as posições já percorridas pelo robô.
+    if (indiceCaminhoDrone >= caminhoRoboPercorrido.length) {
+        return;
     }
 
-    // Se houver opção, prefere continuar se afastando.
-    if (distanciaAtual >= 0) {
-        const afastando = melhoresMovimentos.filter(
-            m => m.distancia >= distanciaAtual
-        );
+    const proximo =
+        caminhoRoboPercorrido[indiceCaminhoDrone];
 
-        if (afastando.length > 0) {
-            melhoresMovimentos = afastando;
-        }
+    if (!movimentoValido(proximo.linha, proximo.coluna)) {
+        return;
     }
-
-    const escolhido = melhoresMovimentos[
-        Math.floor(Math.random() * melhoresMovimentos.length)
-    ];
 
     droneAnterior = {
         linha: drone.linha,
         coluna: drone.coluna
     };
 
-    drone.linha = escolhido.linha;
-    drone.coluna = escolhido.coluna;
+    drone.linha = proximo.linha;
+    drone.coluna = proximo.coluna;
+
+    indiceCaminhoDrone++;
 
     atualizarPosicoes();
+    verificarColisao();
 }
 
 // =====================================
 // DRONE PERSEGUE O ROBÔ
 // =====================================
 
-function moverDrone() {
-    if (!jogoAtivo || jogoTerminou) return;
-
-    if (modoAutomatico && roboVaiVencer) {
-        moverDroneLivre();
-        return;
-    }
-
+function moverDronePerseguindo() {
     const rotaAteRobo = encontrarCaminho(drone, robo);
 
     if (rotaAteRobo.length === 0) {
@@ -1034,6 +993,23 @@ function moverDrone() {
 
     atualizarPosicoes();
     verificarColisao();
+}
+
+// =====================================
+// MOVIMENTO DO DRONE
+// =====================================
+
+function moverDrone() {
+    if (!jogoAtivo || jogoTerminou) return;
+
+    // Quando o robô deve vencer, o drone segue o trajeto dele.
+    if (modoAutomatico && roboVaiVencer) {
+        moverDroneAtrasDoRobo();
+        return;
+    }
+
+    // Quando o drone deve vencer, persegue diretamente o robô.
+    moverDronePerseguindo();
 }
 
 // =====================================
@@ -1105,10 +1081,6 @@ function verificarColisao() {
         robo.linha === drone.linha &&
         robo.coluna === drone.coluna
     ) {
-        if (modoAutomatico && roboVaiVencer) {
-            return;
-        }
-
         colisoes++;
         atualizarPainel();
         terminarJogo();
@@ -1167,6 +1139,9 @@ function prepararMapaManual() {
     movimentoPendente = false;
     droneAnterior = null;
 
+    caminhoRoboPercorrido = [];
+    indiceCaminhoDrone = 0;
+
     rotaRobo = [];
     indiceRota = 0;
 
@@ -1203,6 +1178,9 @@ function prepararMapaAutomatico() {
 
     movimentoPendente = false;
     droneAnterior = null;
+
+    caminhoRoboPercorrido = [];
+    indiceCaminhoDrone = 0;
 
     rotaRobo = [];
     indiceRota = 0;
@@ -1247,6 +1225,14 @@ function iniciarSimulacao(automatico = false) {
         movimentosRobo = 0;
         batidasNestaRodada = 0;
         rodada++;
+
+        // Começa a registrar o caminho do robô nesta rodada.
+        caminhoRoboPercorrido = [{
+            linha: robo.linha,
+            coluna: robo.coluna
+        }];
+
+        indiceCaminhoDrone = 0;
 
         atualizarPainel();
 
