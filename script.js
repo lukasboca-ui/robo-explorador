@@ -42,7 +42,6 @@ const MAPA_MANUAL = [
 // =====================================
 
 let mapa = [];
-
 let tamanho = TAMANHO_MANUAL;
 let tamanhoCelula = CELULA_MANUAL;
 
@@ -61,15 +60,14 @@ let movimentosRobo = 0;
 let jogoAtivo = false;
 let jogoTerminou = false;
 let modoAutomatico = false;
-
 let roboVaiVencer = true;
 
 let intervaloRobo = null;
 let intervaloDrone = null;
 let reinicioAutomatico = null;
 
-let elementoRobo;
-let elementoDrone;
+let elementoRobo = null;
+let elementoDrone = null;
 
 let rotaRobo = [];
 let indiceRota = 0;
@@ -118,7 +116,6 @@ function iniciarJogo() {
         document.addEventListener("keydown", controlarTeclado);
 
         atualizarStatus("Aguardando início...");
-
     } catch (erro) {
         mostrarErro("ERRO AO INICIAR: " + erro.message);
         console.error(erro);
@@ -135,7 +132,6 @@ function mostrarErro(mensagem) {
     if (!aviso) {
         aviso = document.createElement("div");
         aviso.id = "aviso-teste";
-
         aviso.style.position = "fixed";
         aviso.style.bottom = "10px";
         aviso.style.left = "10px";
@@ -145,7 +141,6 @@ function mostrarErro(mensagem) {
         aviso.style.color = "white";
         aviso.style.zIndex = "100000";
         aviso.style.borderRadius = "8px";
-
         document.body.appendChild(aviso);
     }
 
@@ -157,7 +152,7 @@ window.addEventListener("error", function(evento) {
 });
 
 // =====================================
-// FUNÇÃO PARA ATUALIZAR ELEMENTOS
+// ATUALIZAR PAINEL
 // =====================================
 
 function atualizarTexto(id, valor) {
@@ -168,24 +163,64 @@ function atualizarTexto(id, valor) {
     }
 }
 
+function atualizarPainel() {
+    atualizarTexto("contador-passos", passos);
+    atualizarTexto("contador-colisoes", colisoes);
+
+    atualizarTexto(
+        "modo-texto",
+        modoAutomatico ? "Piloto Automático" : "Manual"
+    );
+
+    atualizarTexto("contador-vitorias", vitorias);
+    atualizarTexto("contador-derrotas", derrotas);
+    atualizarTexto("contador-batidas", batidasRobo);
+    atualizarTexto("contador-rodada", rodada);
+
+    const contadorBatidas =
+        document.getElementById("contador-batidas");
+
+    if (contadorBatidas && contadorBatidas.parentElement) {
+        contadorBatidas.parentElement.firstChild.textContent =
+            "🤖 Batidas do robô: ";
+    }
+}
+
+function atualizarStatus(mensagem) {
+    atualizarTexto("status-texto", mensagem);
+}
+
 // =====================================
-// CRIAR LABIRINTO AUTOMÁTICO
+// EMBARALHAR
+// =====================================
+
+function embaralhar(array) {
+    const resultado = [...array];
+
+    for (let i = resultado.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+
+        [resultado[i], resultado[j]] =
+            [resultado[j], resultado[i]];
+    }
+
+    return resultado;
+}
+
+// =====================================
+// GERAR LABIRINTO AUTOMÁTICO
 // =====================================
 
 function gerarLabirinto() {
     const n = TAMANHO_AUTO;
 
-    // Começa com todas as células como paredes.
     const novoMapa = Array.from(
         { length: n },
         () => Array(n).fill(1)
     );
 
-    const inicio = { linha: 1, coluna: 1 };
-
-    novoMapa[1][1] = 0;
-
     const visitados = new Set(["1,1"]);
+    novoMapa[1][1] = 0;
 
     function abrirCaminho(linha, coluna) {
         const direcoes = embaralhar([
@@ -214,7 +249,6 @@ function gerarLabirinto() {
 
             visitados.add(chave);
 
-            // Abre a passagem entre as duas posições.
             novoMapa[linha + dl / 2][coluna + dc / 2] = 0;
             novoMapa[novaLinha][novaColuna] = 0;
 
@@ -222,7 +256,7 @@ function gerarLabirinto() {
         }
     }
 
-    abrirCaminho(inicio.linha, inicio.coluna);
+    abrirCaminho(1, 1);
 
     // Abre algumas paredes para criar caminhos alternativos.
     for (let linha = 1; linha < n - 1; linha++) {
@@ -239,14 +273,13 @@ function gerarLabirinto() {
 
             if (
                 (horizontal || vertical) &&
-                Math.random() < 0.15
+                Math.random() < 0.20
             ) {
                 novoMapa[linha][coluna] = 0;
             }
         }
     }
 
-    // Marca partida e destino.
     novoMapa[1][1] = 2;
     novoMapa[n - 2][n - 2] = 3;
 
@@ -261,7 +294,6 @@ function criarTabuleiro() {
     const cenario = document.getElementById("cenario");
 
     cenario.innerHTML = "";
-
     cenario.style.position = "relative";
     cenario.style.display = "grid";
 
@@ -282,7 +314,6 @@ function criarTabuleiro() {
             const celula = document.createElement("div");
 
             celula.className = "celula";
-
             celula.style.width = `${tamanhoCelula}px`;
             celula.style.height = `${tamanhoCelula}px`;
             celula.style.fontSize = `${tamanhoCelula * 0.48}px`;
@@ -334,10 +365,12 @@ function criarPersonagens() {
 }
 
 // =====================================
-// POSIÇÕES
+// ATUALIZAR POSIÇÕES
 // =====================================
 
 function atualizarPosicoes() {
+    if (!elementoRobo || !elementoDrone) return;
+
     elementoRobo.style.top =
         `${robo.linha * tamanhoCelula}px`;
 
@@ -352,38 +385,6 @@ function atualizarPosicoes() {
 }
 
 // =====================================
-// PAINEL E PLACAR
-// =====================================
-
-function atualizarPainel() {
-    atualizarTexto("contador-passos", passos);
-    atualizarTexto("contador-colisoes", colisoes);
-
-    atualizarTexto(
-        "modo-texto",
-        modoAutomatico ? "Piloto Automático" : "Manual"
-    );
-
-    atualizarTexto("contador-vitorias", vitorias);
-    atualizarTexto("contador-derrotas", derrotas);
-    atualizarTexto("contador-batidas", batidasRobo);
-    atualizarTexto("contador-rodada", rodada);
-
-    // Corrige o texto antigo que dizia batidas do drone.
-    const contadorBatidas =
-        document.getElementById("contador-batidas");
-
-    if (contadorBatidas && contadorBatidas.parentElement) {
-        contadorBatidas.parentElement.firstChild.textContent =
-            "🤖 Batidas do robô: ";
-    }
-}
-
-function atualizarStatus(mensagem) {
-    atualizarTexto("status-texto", mensagem);
-}
-
-// =====================================
 // MOVIMENTO VÁLIDO
 // =====================================
 
@@ -392,23 +393,6 @@ function movimentoValido(linha, coluna) {
     if (coluna < 0 || coluna >= tamanho) return false;
 
     return mapa[linha][coluna] !== 1;
-}
-
-// =====================================
-// EMBARALHAR
-// =====================================
-
-function embaralhar(array) {
-    const resultado = [...array];
-
-    for (let i = resultado.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-
-        [resultado[i], resultado[j]] =
-            [resultado[j], resultado[i]];
-    }
-
-    return resultado;
 }
 
 // =====================================
@@ -431,11 +415,9 @@ function encontrarCaminho(origem, objetivo) {
 
     while (fila.length > 0) {
         const [linha, coluna, caminho] = fila.shift();
-
         const chave = `${linha},${coluna}`;
 
         if (visitados.has(chave)) continue;
-
         visitados.add(chave);
 
         if (
@@ -453,8 +435,7 @@ function encontrarCaminho(origem, objetivo) {
                 continue;
             }
 
-            const novaChave =
-                `${novaLinha},${novaColuna}`;
+            const novaChave = `${novaLinha},${novaColuna}`;
 
             if (!visitados.has(novaChave)) {
                 fila.push([
@@ -504,7 +485,7 @@ function gerarRotasAleatorias() {
 }
 
 // =====================================
-// TECLADO
+// TECLADO - MODO MANUAL
 // =====================================
 
 function controlarTeclado(evento) {
@@ -543,17 +524,19 @@ function roboBateuNaParede() {
     atualizarPainel();
     atualizarStatus("💥 O robô bateu em uma parede!");
 
-    elementoRobo.classList.remove("bateu-parede");
+    if (elementoRobo) {
+        elementoRobo.classList.remove("bateu-parede");
 
-    void elementoRobo.offsetWidth;
+        void elementoRobo.offsetWidth;
 
-    elementoRobo.classList.add("bateu-parede");
+        elementoRobo.classList.add("bateu-parede");
 
-    setTimeout(() => {
-        if (elementoRobo) {
-            elementoRobo.classList.remove("bateu-parede");
-        }
-    }, 400);
+        setTimeout(() => {
+            if (elementoRobo) {
+                elementoRobo.classList.remove("bateu-parede");
+            }
+        }, 400);
+    }
 }
 
 // =====================================
@@ -561,32 +544,27 @@ function roboBateuNaParede() {
 // =====================================
 
 function moverRobo(novaLinha, novaColuna) {
-    if (!jogoAtivo || jogoTerminou) return;
+    if (!jogoAtivo || jogoTerminou) return false;
 
-    // Conta o movimento tentado.
-    movimentosRobo++;
+    if (modoAutomatico) {
+        movimentosRobo++;
 
-    // A cada quatro movimentos, sorteia 30% de chance
-    // de o robô bater em uma parede.
-    if (
-        modoAutomatico &&
-        movimentosRobo % 4 === 0 &&
-        Math.random() < CHANCE_ROBO_BATER
-    ) {
-        roboBateuNaParede();
-
-        verificarColisao();
-
-        return;
+        // Sorteia 30% de chance a cada quatro tentativas.
+        if (
+            movimentosRobo % 4 === 0 &&
+            Math.random() < CHANCE_ROBO_BATER
+        ) {
+            roboBateuNaParede();
+            return false;
+        }
     }
 
-    // O robô não atravessa paredes.
     if (!movimentoValido(novaLinha, novaColuna)) {
         if (modoAutomatico) {
             roboBateuNaParede();
         }
 
-        return;
+        return false;
     }
 
     robo.linha = novaLinha;
@@ -599,13 +577,15 @@ function moverRobo(novaLinha, novaColuna) {
 
     verificarColisao();
 
-    if (jogoTerminou) return;
+    if (jogoTerminou) return false;
 
     verificarVitoria();
+
+    return true;
 }
 
 // =====================================
-// ROBÔ AUTOMÁTICO
+// MOVIMENTAR ROBÔ AUTOMÁTICO
 // =====================================
 
 function moverRoboAutomatico() {
@@ -618,13 +598,19 @@ function moverRoboAutomatico() {
 
     const proximo = rotaRobo[indiceRota];
 
-    indiceRota++;
+    // Só avança na rota quando o robô realmente se movimenta.
+    const conseguiuMover = moverRobo(
+        proximo.linha,
+        proximo.coluna
+    );
 
-    moverRobo(proximo.linha, proximo.coluna);
+    if (conseguiuMover) {
+        indiceRota++;
+    }
 }
 
 // =====================================
-// POSIÇÃO DO DRONE NO LABIRINTO
+// POSIÇÃO INICIAL DO DRONE
 // =====================================
 
 function encontrarPosicaoDrone() {
@@ -654,7 +640,7 @@ function encontrarPosicaoDrone() {
 }
 
 // =====================================
-// DRONE PERSEGUE O ROBÔ
+// MOVIMENTAR DRONE
 // =====================================
 
 function moverDrone() {
@@ -666,8 +652,8 @@ function moverDrone() {
 
     let proximo = caminho[0];
 
-    // Nas rodadas de vitória, o drone não captura o robô.
     if (modoAutomatico && roboVaiVencer) {
+        // Nas rodadas de vitória, o drone tenta se afastar.
         const alternativas = [
             [-1, 0],
             [1, 0],
@@ -706,12 +692,11 @@ function moverDrone() {
     drone.coluna = proximo.coluna;
 
     atualizarPosicoes();
-
     verificarColisao();
 }
 
 // =====================================
-// VITÓRIA
+// VERIFICAR VITÓRIA
 // =====================================
 
 function verificarVitoria() {
@@ -771,7 +756,7 @@ function verificarVitoria() {
 }
 
 // =====================================
-// VERIFICAR COLISÃO
+// VERIFICAR COLISÃO COM O DRONE
 // =====================================
 
 function verificarColisao() {
@@ -779,6 +764,8 @@ function verificarColisao() {
         robo.linha === drone.linha &&
         robo.coluna === drone.coluna
     ) {
+        if (jogoTerminou) return;
+
         colisoes++;
         atualizarPainel();
         terminarJogo();
@@ -852,6 +839,7 @@ function prepararMapaAutomatico() {
     mapa = gerarLabirinto();
 
     robo = { linha: 1, coluna: 1 };
+
     destino = {
         linha: TAMANHO_AUTO - 2,
         coluna: TAMANHO_AUTO - 2
@@ -900,7 +888,7 @@ function iniciarSimulacao(automatico = false) {
         rotaRobo = rotas[indiceEscolhido];
         indiceRota = 0;
 
-        // 50% de chance de vitória e 50% de derrota.
+        // Sorteio independente: metade vitória, metade derrota.
         roboVaiVencer = Math.random() < CHANCE_ROBO_VENCER;
 
         movimentosRobo = 0;
@@ -909,7 +897,7 @@ function iniciarSimulacao(automatico = false) {
         atualizarPainel();
 
         atualizarStatus(
-            `Rodada ${rodada}: labirinto sorteado!`
+            `Rodada ${rodada}: ${roboVaiVencer ? "o robô tentará vencer!" : "o drone está caçando!"}`
         );
 
         if (roboVaiVencer) {
@@ -1027,7 +1015,7 @@ function esconderTelas() {
 
     if (mensagem) {
         mensagem.classList.add("oculto");
-        mensagem.style.removeProperty("display");
+        mensagem.removeAttribute("style");
     }
 }
 

@@ -174,7 +174,8 @@ button:hover {
     transition: top 0.35s linear, left 0.35s linear;
 }
 
-.drone.bateu-parede {
+/* Agora a animação de batida funciona no robô. */
+#robo.bateu-parede {
     animation: baterParede 0.35s ease;
 }
 
