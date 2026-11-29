@@ -159,24 +159,25 @@ button:hover {
     align-items: center;
     justify-content: center;
     pointer-events: none;
+    will-change: top, left, transform;
 }
 
 #robo {
     z-index: 20;
     font-size: 32px;
-    transition: top 0.3s linear, left 0.3s linear;
+    transition: top 0.45s linear, left 0.45s linear;
 }
 
 .drone {
     z-index: 21;
     font-size: 30px;
     filter: drop-shadow(0 0 5px orange);
-    transition: top 0.35s linear, left 0.35s linear;
+    transition: top 0.75s linear, left 0.75s linear;
 }
 
-/* Agora a animação de batida funciona no robô. */
+/* O robô treme sem sair do bloco atual. */
 #robo.bateu-parede {
-    animation: baterParede 0.35s ease;
+    animation: baterParede 0.4s ease-in-out;
 }
 
 @keyframes baterParede {
@@ -184,16 +185,20 @@ button:hover {
         transform: translateX(0);
     }
 
-    25% {
-        transform: translateX(-7px);
+    20% {
+        transform: translateX(-6px);
     }
 
-    50% {
-        transform: translateX(7px);
+    40% {
+        transform: translateX(6px);
     }
 
-    75% {
-        transform: translateX(-4px);
+    60% {
+        transform: translateX(-5px);
+    }
+
+    80% {
+        transform: translateX(5px);
     }
 }
 
