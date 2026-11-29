@@ -1,4 +1,3 @@
-
 document.addEventListener("DOMContentLoaded", iniciarJogo);
 
 // =====================================
@@ -19,7 +18,8 @@ const VELOCIDADE_DRONE_FUGA = 950;
 const TEMPO_REINICIO = 2000;
 const TEMPO_ANIMACAO_BATIDA = 400;
 
-const CHANCE_ROBO_BATER = 0.15;
+// Menos batidas: 5% de chance a cada 5 movimentos.
+const CHANCE_ROBO_BATER = 0.05;
 const CHANCE_ROBO_VENCER = 0.50;
 
 const MOVIMENTOS_PARA_SORTEAR_BATIDA = 5;
@@ -593,6 +593,15 @@ function atualizarVelocidadeDroneAutomatico() {
 
     const novaVelocidade = velocidadeBase / multiplicador;
 
+    // A animação visual acompanha a nova velocidade.
+    const duracaoAnimacao = Math.max(
+        100,
+        novaVelocidade * 0.8
+    );
+
+    elementoDrone.style.transition =
+        `top ${duracaoAnimacao}ms linear, left ${duracaoAnimacao}ms linear`;
+
     if (intervaloDrone !== null) {
         clearInterval(intervaloDrone);
     }
@@ -642,8 +651,6 @@ function roboBateuNaParede(novaLinha, novaColuna, aoConcluir) {
         `💥 O robô bateu! Drone ${porcentagem}% mais rápido!`
     );
 
-    // Cada batida deixa o drone 15% mais rápido.
-    // O aumento máximo é de 60%.
     atualizarVelocidadeDroneAutomatico();
 
     movimentoPendente = true;
@@ -1168,11 +1175,7 @@ function prepararMapaAutomatico() {
     passos = 0;
     movimentosRobo = 0;
 
-    // Zera as colisões no começo de cada rodada automática.
     colisoes = 0;
-
-    // Zera as batidas da rodada para reiniciar
-    // a velocidade do drone.
     batidasNestaRodada = 0;
 
     movimentoPendente = false;
@@ -1230,11 +1233,10 @@ function iniciarSimulacao(automatico = false) {
             "top 0.45s linear, left 0.45s linear";
 
         elementoDrone.style.transition =
-            "top 0.75s linear, left 0.75s linear";
+            "top 0.76s linear, left 0.76s linear";
 
         agendarProximoMovimentoRobo(100);
 
-        // Começa com a velocidade normal do drone.
         atualizarVelocidadeDroneAutomatico();
 
     } else {
