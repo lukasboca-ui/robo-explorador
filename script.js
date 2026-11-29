@@ -8,7 +8,7 @@ document.addEventListener("DOMContentLoaded", iniciarJogo);
 const TAMANHO = 10;
 const TAMANHO_CELULA = 50;
 
-const VELOCIDADE_ROBO = 550;
+const VELOCIDADE_ROBO = 350;
 const VELOCIDADE_DRONE = 900;
 const TEMPO_REINICIO = 2000;
 
@@ -184,6 +184,7 @@ function criarPersonagens() {
 
     elementoRobo.style.fontSize = "32px";
     elementoRobo.style.zIndex = "20";
+    elementoRobo.style.transition = "top 0.3s linear, left 0.3s linear";
 
     elementoDrone.style.fontSize = "30px";
     elementoDrone.style.zIndex = "21";
