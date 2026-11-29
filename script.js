@@ -19,8 +19,8 @@ const VELOCIDADE_DRONE_FUGA = 950;
 const TEMPO_REINICIO = 2000;
 const TEMPO_ANIMACAO_BATIDA = 400;
 
-// Mais batidas: 10% de chance a cada 5 movimentos.
-const CHANCE_ROBO_BATER = 0.10;
+// 15% de chance de batida a cada 5 movimentos.
+const CHANCE_ROBO_BATER = 0.15;
 const CHANCE_ROBO_VENCER = 0.50;
 
 const MOVIMENTOS_PARA_SORTEAR_BATIDA = 5;
@@ -594,7 +594,6 @@ function atualizarVelocidadeDroneAutomatico() {
 
     const novaVelocidade = velocidadeBase / multiplicador;
 
-    // A animação visual acompanha a nova velocidade.
     const duracaoAnimacao = Math.max(
         100,
         novaVelocidade * 0.8
@@ -857,11 +856,24 @@ function encontrarPosicaoDrone() {
 // =====================================
 
 function distanciaAteRobo(posicao) {
-    return encontrarCaminho(posicao, robo).length;
+    const caminho = encontrarCaminho(posicao, robo);
+
+    if (
+        posicao.linha === robo.linha &&
+        posicao.coluna === robo.coluna
+    ) {
+        return 0;
+    }
+
+    if (caminho.length === 0) {
+        return -1;
+    }
+
+    return caminho.length;
 }
 
 // =====================================
-// DRONE ANDA LIVREMENTE NA VITÓRIA
+// DRONE FOGE DO ROBÔ
 // =====================================
 
 function moverDroneLivre() {
@@ -872,9 +884,9 @@ function moverDroneLivre() {
         [0, 1]
     ]);
 
-    const movimentos = [];
-
     const distanciaAtual = distanciaAteRobo(drone);
+
+    const movimentos = [];
 
     for (const [dl, dc] of direcoes) {
         const linha = drone.linha + dl;
@@ -889,46 +901,56 @@ function moverDroneLivre() {
             continue;
         }
 
-        if (
-            droneAnterior &&
-            linha === droneAnterior.linha &&
-            coluna === droneAnterior.coluna
-        ) {
-            continue;
-        }
+        const posicaoNova = { linha, coluna };
+        const distanciaNova = distanciaAteRobo(posicaoNova);
 
-        const distanciaNova = distanciaAteRobo({
+        if (distanciaNova < 0) continue;
+
+        movimentos.push({
             linha,
-            coluna
+            coluna,
+            distancia: distanciaNova,
+            voltou: droneAnterior &&
+                linha === droneAnterior.linha &&
+                coluna === droneAnterior.coluna
         });
-
-        if (distanciaNova >= distanciaAtual) {
-            movimentos.push({ linha, coluna });
-        }
     }
 
     if (movimentos.length === 0) {
-        for (const [dl, dc] of direcoes) {
-            const linha = drone.linha + dl;
-            const coluna = drone.coluna + dc;
+        return;
+    }
 
-            if (!movimentoValido(linha, coluna)) continue;
+    // Primeiro tenta escolher uma posição mais distante do robô.
+    const maiorDistancia = Math.max(
+        ...movimentos.map(m => m.distancia)
+    );
 
-            if (
-                linha === robo.linha &&
-                coluna === robo.coluna
-            ) {
-                continue;
-            }
+    let melhoresMovimentos = movimentos.filter(
+        m => m.distancia === maiorDistancia
+    );
 
-            movimentos.push({ linha, coluna });
+    // Evita voltar para a posição anterior quando houver alternativa.
+    const semVoltar = melhoresMovimentos.filter(
+        m => !m.voltou
+    );
+
+    if (semVoltar.length > 0) {
+        melhoresMovimentos = semVoltar;
+    }
+
+    // Se houver opção, prefere continuar se afastando.
+    if (distanciaAtual >= 0) {
+        const afastando = melhoresMovimentos.filter(
+            m => m.distancia >= distanciaAtual
+        );
+
+        if (afastando.length > 0) {
+            melhoresMovimentos = afastando;
         }
     }
 
-    if (movimentos.length === 0) return;
-
-    const escolhido = movimentos[
-        Math.floor(Math.random() * movimentos.length)
+    const escolhido = melhoresMovimentos[
+        Math.floor(Math.random() * melhoresMovimentos.length)
     ];
 
     droneAnterior = {
