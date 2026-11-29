@@ -103,6 +103,8 @@ const TITULO_ORIGINAL = "Robô Explorador";
 let segredoPAtivo = false;
 
 function mostrarSegredoP() {
+    if (!segredoPAtivo) return;
+
     if (!modoAutomatico || rodada === 0) {
         document.title = "⏳ Aguardando rodada automática";
         return;
@@ -113,31 +115,30 @@ function mostrarSegredoP() {
         : "🔴 SEGREDO: ROBÔ VAI PERDER";
 }
 
+function esconderSegredoP() {
+    segredoPAtivo = false;
+    document.title = TITULO_ORIGINAL;
+}
+
 window.addEventListener("keydown", function(evento) {
     if (evento.code !== "KeyP") return;
 
     evento.preventDefault();
     evento.stopPropagation();
 
-    if (segredoPAtivo) return;
+    if (evento.repeat) return;
 
-    segredoPAtivo = true;
-    mostrarSegredoP();
-}, true);
+    segredoPAtivo = !segredoPAtivo;
 
-window.addEventListener("keyup", function(evento) {
-    if (evento.code !== "KeyP") return;
-
-    evento.preventDefault();
-    evento.stopPropagation();
-
-    segredoPAtivo = false;
-    document.title = TITULO_ORIGINAL;
+    if (segredoPAtivo) {
+        mostrarSegredoP();
+    } else {
+        esconderSegredoP();
+    }
 }, true);
 
 window.addEventListener("blur", function() {
-    segredoPAtivo = false;
-    document.title = TITULO_ORIGINAL;
+    esconderSegredoP();
 });
 
 // =====================================
@@ -1276,6 +1277,9 @@ function iniciarSimulacao(automatico = false) {
         batidasNestaRodada = 0;
         rodada++;
 
+        // Atualiza o segredo para a nova rodada.
+        mostrarSegredoP();
+
         roboInicial = { ...robo };
 
         caminhoRoboPercorrido = [{
@@ -1468,4 +1472,3 @@ function reiniciarJogo(continuarAutomatico = false) {
         atualizarStatus("Jogo reiniciado!");
     }
 }
-r
