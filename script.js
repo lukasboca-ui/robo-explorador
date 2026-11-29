@@ -23,8 +23,10 @@ const CHANCE_ROBO_BATER = 0.15;
 const CHANCE_ROBO_VENCER = 0.50;
 
 const MOVIMENTOS_PARA_SORTEAR_BATIDA = 5;
-const AUMENTO_VELOCIDADE_DRONE = 0.10;
-const AUMENTO_MAXIMO_DRONE = 0.50;
+
+// Drone acelera 15% por batida, até 60%.
+const AUMENTO_VELOCIDADE_DRONE = 0.15;
+const AUMENTO_MAXIMO_DRONE = 0.60;
 
 // =====================================
 // MAPA MANUAL ORIGINAL
@@ -628,10 +630,20 @@ function roboBateuNaParede(novaLinha, novaColuna, aoConcluir) {
     colisoes++;
 
     atualizarPainel();
-    atualizarStatus("💥 O robô bateu em uma parede!");
 
-    // Cada batida deixa o drone 10% mais rápido.
-    // O aumento máximo é de 50%.
+    const aumentoAtual = Math.min(
+        batidasNestaRodada * AUMENTO_VELOCIDADE_DRONE,
+        AUMENTO_MAXIMO_DRONE
+    );
+
+    const porcentagem = Math.round(aumentoAtual * 100);
+
+    atualizarStatus(
+        `💥 O robô bateu! Drone ${porcentagem}% mais rápido!`
+    );
+
+    // Cada batida deixa o drone 15% mais rápido.
+    // O aumento máximo é de 60%.
     atualizarVelocidadeDroneAutomatico();
 
     movimentoPendente = true;
@@ -1155,6 +1167,9 @@ function prepararMapaAutomatico() {
 
     passos = 0;
     movimentosRobo = 0;
+
+    // Zera as colisões no começo de cada rodada automática.
+    colisoes = 0;
 
     // Zera as batidas da rodada para reiniciar
     // a velocidade do drone.
