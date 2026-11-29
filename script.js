@@ -1046,11 +1046,8 @@ function moverDronePerseguindo() {
 function moverDrone() {
     if (!jogoAtivo || jogoTerminou) return;
 
-    if (modoAutomatico && roboVaiVencer) {
-        moverDroneAtrasDoRobo();
-        return;
-    }
-
+    // AGORA O DRONE PERSEGUE O ROBÔ EM TODAS AS RODADAS.
+    // Ele calcula o caminho até a posição atual do robô.
     moverDronePerseguindo();
 }
 
