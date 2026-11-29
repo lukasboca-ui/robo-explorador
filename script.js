@@ -96,13 +96,13 @@ let indiceRotaInicialDrone = 0;
 let roboInicial = { linha: 1, coluna: 1 };
 
 // =====================================
-// SEGREDO F9
+// SEGREDO TECLA P
 // =====================================
 
 const TITULO_ORIGINAL = "Robô Explorador";
-let segredoF9Ativo = false;
+let segredoPAtivo = false;
 
-function mostrarSegredoF9() {
+function mostrarSegredoP() {
     if (!modoAutomatico || rodada === 0) {
         document.title = "⏳ Aguardando rodada automática";
         return;
@@ -114,30 +114,29 @@ function mostrarSegredoF9() {
 }
 
 window.addEventListener("keydown", function(evento) {
-    if (evento.code !== "F9" && evento.key !== "F9") return;
+    if (evento.code !== "KeyP") return;
 
     evento.preventDefault();
     evento.stopPropagation();
 
-    if (segredoF9Ativo) return;
+    if (segredoPAtivo) return;
 
-    segredoF9Ativo = true;
-
-    mostrarSegredoF9();
+    segredoPAtivo = true;
+    mostrarSegredoP();
 }, true);
 
 window.addEventListener("keyup", function(evento) {
-    if (evento.code !== "F9" && evento.key !== "F9") return;
+    if (evento.code !== "KeyP") return;
 
     evento.preventDefault();
     evento.stopPropagation();
 
-    segredoF9Ativo = false;
+    segredoPAtivo = false;
     document.title = TITULO_ORIGINAL;
 }, true);
 
 window.addEventListener("blur", function() {
-    segredoF9Ativo = false;
+    segredoPAtivo = false;
     document.title = TITULO_ORIGINAL;
 });
 
@@ -1469,3 +1468,4 @@ function reiniciarJogo(continuarAutomatico = false) {
         atualizarStatus("Jogo reiniciado!");
     }
 }
+r
