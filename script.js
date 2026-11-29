@@ -1,3 +1,4 @@
+
 document.addEventListener("DOMContentLoaded", iniciarJogo);
 
 // =====================================
@@ -18,8 +19,8 @@ const VELOCIDADE_DRONE_FUGA = 950;
 const TEMPO_REINICIO = 2000;
 const TEMPO_ANIMACAO_BATIDA = 400;
 
-// Menos batidas: 5% de chance a cada 5 movimentos.
-const CHANCE_ROBO_BATER = 0.05;
+// Mais batidas: 10% de chance a cada 5 movimentos.
+const CHANCE_ROBO_BATER = 0.10;
 const CHANCE_ROBO_VENCER = 0.50;
 
 const MOVIMENTOS_PARA_SORTEAR_BATIDA = 5;
