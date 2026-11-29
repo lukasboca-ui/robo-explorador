@@ -24,7 +24,14 @@
             <p><strong>Modo:</strong> <span id="modo-texto">Manual</span></p>
             <p><strong>Passos:</strong> <span id="contador-passos">0</span></p>
             <p><strong>Colisões:</strong> <span id="contador-colisoes">0</span></p>
-            <p><strong>Caminho:</strong> <span id="caminho-texto">Nenhum</span></p>
+
+            <div class="placar">
+                <h3>🏆 Placar do Piloto Automático</h3>
+                <p>🟢 Vitórias: <strong id="contador-vitorias">0</strong></p>
+                <p>🔴 Derrotas: <strong id="contador-derrotas">0</strong></p>
+                <p>💥 Batidas do drone: <strong id="contador-batidas">0</strong></p>
+                <p>🔄 Rodada: <strong id="contador-rodada">0</strong></p>
+            </div>
 
             <div class="controles">
                 <button id="btn-iniciar">▶ Iniciar</button>
@@ -45,7 +52,8 @@
             <div class="instrucoes">
                 <h3>🎮 Como jogar</h3>
                 <p>Use as setas do teclado para movimentar o robô.</p>
-                <p>O piloto automático percorre quatro caminhos diferentes.</p>
+                <p>O piloto automático escolhe caminhos diferentes.</p>
+                <p>O drone pode capturar o robô ou bater nas paredes.</p>
             </div>
         </aside>
 

@@ -52,6 +52,28 @@ header h1 {
     margin: 12px 0;
 }
 
+.placar {
+    margin-top: 20px;
+    padding: 12px;
+    background: #0f172a;
+    border: 1px solid #475569;
+    border-radius: 10px;
+}
+
+.placar h3 {
+    color: #38bdf8;
+    text-align: center;
+    font-size: 16px;
+    margin-top: 5px;
+}
+
+.placar p {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 12px 0;
+}
+
 .controles {
     display: flex;
     flex-direction: column;
@@ -89,12 +111,14 @@ button:hover {
 .area-simulacao {
     text-align: center;
     max-width: 100%;
-    overflow: hidden;
+    overflow: auto;
 }
 
 #cenario {
     position: relative;
     display: grid;
+    grid-template-columns: repeat(10, 50px);
+    grid-template-rows: repeat(10, 50px);
     width: 508px;
     height: 508px;
     border: 4px solid #64748b;
@@ -103,13 +127,14 @@ button:hover {
 }
 
 .celula {
+    width: 50px;
+    height: 50px;
+    border: 1px solid #475569;
+    background: #334155;
     display: flex;
     justify-content: center;
     align-items: center;
-    border: 1px solid #475569;
-    background: #334155;
-    min-width: 0;
-    min-height: 0;
+    font-size: 25px;
 }
 
 .obstaculo {
@@ -128,6 +153,8 @@ button:hover {
 #robo,
 .drone {
     position: absolute;
+    width: 50px;
+    height: 50px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -136,15 +163,37 @@ button:hover {
 
 #robo {
     z-index: 20;
-    font-size: 30px;
+    font-size: 32px;
     transition: top 0.3s linear, left 0.3s linear;
 }
 
 .drone {
     z-index: 21;
-    font-size: 28px;
+    font-size: 30px;
     filter: drop-shadow(0 0 5px orange);
     transition: top 0.35s linear, left 0.35s linear;
+}
+
+.drone.bateu-parede {
+    animation: baterParede 0.35s ease;
+}
+
+@keyframes baterParede {
+    0%, 100% {
+        transform: translateX(0);
+    }
+
+    25% {
+        transform: translateX(-7px);
+    }
+
+    50% {
+        transform: translateX(7px);
+    }
+
+    75% {
+        transform: translateX(-4px);
+    }
 }
 
 /* TELA DE VITÓRIA */
@@ -217,13 +266,13 @@ button:hover {
         padding: 10px;
     }
 
-    .painel-info {
-        width: 100%;
-    }
-
     #cenario {
         transform: scale(0.75);
         transform-origin: top left;
         margin-bottom: -125px;
+    }
+
+    .painel-info {
+        width: 100%;
     }
 }
