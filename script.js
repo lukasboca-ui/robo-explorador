@@ -18,6 +18,7 @@ const VELOCIDADE_DRONE_FUGA = 950;
 
 const TEMPO_REINICIO = 2000;
 const TEMPO_ANIMACAO_BATIDA = 400;
+const INTERVALO_APOS_BATIDA = 550;
 
 const CHANCE_ROBO_BATER = 0.30;
 const CHANCE_ROBO_VENCER = 0.50;
@@ -69,6 +70,7 @@ let intervaloRobo = null;
 let intervaloDrone = null;
 let reinicioAutomatico = null;
 let temporizadorBatida = null;
+let temporizadorLiberarRobo = null;
 
 let elementoRobo;
 let elementoDrone;
@@ -565,9 +567,7 @@ function roboBateuNaParede(novaLinha, novaColuna, aoConcluir) {
     movimentoPendente = true;
 
     elementoRobo.classList.remove("bateu-parede");
-
     void elementoRobo.offsetWidth;
-
     elementoRobo.classList.add("bateu-parede");
 
     temporizadorBatida = setTimeout(() => {
@@ -580,17 +580,24 @@ function roboBateuNaParede(novaLinha, novaColuna, aoConcluir) {
 
         elementoRobo.classList.remove("bateu-parede");
 
-        // A animação terminou. Agora ele anda normalmente.
+        // O robô anda somente para o próximo bloco.
+        // A transição CSS normal continua ativa.
         const moveu = executarMovimentoRobo(
             novaLinha,
             novaColuna
         );
 
-        movimentoPendente = false;
-
-        // Só avança a rota depois do movimento real.
         if (moveu && typeof aoConcluir === "function") {
-            aoConcluir();
+            // Aguarda o mesmo intervalo antes de liberar
+            // o próximo passo automático.
+            temporizadorLiberarRobo = setTimeout(() => {
+                temporizadorLiberarRobo = null;
+                movimentoPendente = false;
+                aoConcluir();
+            }, INTERVALO_APOS_BATIDA);
+
+        } else {
+            movimentoPendente = false;
         }
 
     }, TEMPO_ANIMACAO_BATIDA);
@@ -818,8 +825,6 @@ function moverDroneLivre() {
         }
     }
 
-    // Se não houver saída mantendo distância, tenta qualquer
-    // corredor livre, inclusive voltar pelo caminho anterior.
     if (movimentos.length === 0) {
         for (const [dl, dc] of direcoes) {
             const linha = drone.linha + dl;
@@ -1207,6 +1212,11 @@ function limparIntervalos() {
     if (temporizadorBatida !== null) {
         clearTimeout(temporizadorBatida);
         temporizadorBatida = null;
+    }
+
+    if (temporizadorLiberarRobo !== null) {
+        clearTimeout(temporizadorLiberarRobo);
+        temporizadorLiberarRobo = null;
     }
 
     movimentoPendente = false;
