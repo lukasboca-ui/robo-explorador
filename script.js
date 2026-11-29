@@ -1,15 +1,13 @@
 
 document.addEventListener("DOMContentLoaded", iniciarJogo);
 
-// =====================================
 // CONFIGURAÇÕES
-// =====================================
 
 const TAMANHO = 10;
 const TAMANHO_CELULA = 50;
 
 const VELOCIDADE_ROBO = 650;
-const VELOCIDADE_DRONE = 600;
+const VELOCIDADE_DRONE = 900;
 const TEMPO_REINICIO = 2000;
 
 const MAPA_INICIAL = [
@@ -44,43 +42,9 @@ let reinicioAutomatico = null;
 let elementoRobo;
 let elementoDrone;
 
-// =====================================
-// TESTE DE ERRO NA TELA
-// =====================================
-
-function mostrarErro(mensagem) {
-    let aviso = document.getElementById("aviso-teste");
-
-    if (!aviso) {
-        aviso = document.createElement("div");
-        aviso.id = "aviso-teste";
-        aviso.style.position = "fixed";
-        aviso.style.bottom = "10px";
-        aviso.style.left = "10px";
-        aviso.style.right = "10px";
-        aviso.style.padding = "15px";
-        aviso.style.background = "#7f1d1d";
-        aviso.style.color = "white";
-        aviso.style.zIndex = "100000";
-        aviso.style.borderRadius = "8px";
-        aviso.style.fontWeight = "bold";
-        document.body.appendChild(aviso);
-    }
-
-    aviso.textContent = mensagem;
-}
-
-window.addEventListener("error", function(evento) {
-    mostrarErro("ERRO NO JAVASCRIPT: " + evento.message);
-});
-
-// =====================================
-// INICIAR
-// =====================================
+// INICIAR JOGO
 
 function iniciarJogo() {
-    console.log("JOGO INICIADO!");
-
     try {
         mapa = MAPA_INICIAL.map(linha => [...linha]);
 
@@ -99,57 +63,33 @@ function iniciarJogo() {
 
         atualizarStatus("Aguardando início...");
 
-        console.log("Tabuleiro, robô e drone criados!");
-
     } catch (erro) {
-        mostrarErro("ERRO AO INICIAR: " + erro.message);
         console.error(erro);
+        alert("Erro ao iniciar o jogo: " + erro.message);
     }
 }
 
-// =====================================
-// CRIAR TABULEIRO
-// =====================================
+// TABULEIRO
 
 function criarTabuleiro() {
     const cenario = document.getElementById("cenario");
-
-    if (!cenario) {
-        throw new Error("Elemento #cenario não encontrado!");
-    }
-
     cenario.innerHTML = "";
-
-    cenario.style.position = "relative";
-    cenario.style.display = "grid";
-    cenario.style.gridTemplateColumns = `repeat(${TAMANHO}, ${TAMANHO_CELULA}px)`;
-    cenario.style.gridTemplateRows = `repeat(${TAMANHO}, ${TAMANHO_CELULA}px)`;
-    cenario.style.width = "508px";
-    cenario.style.height = "508px";
 
     for (let linha = 0; linha < TAMANHO; linha++) {
         for (let coluna = 0; coluna < TAMANHO; coluna++) {
             const celula = document.createElement("div");
-
             celula.className = "celula";
-            celula.style.width = "50px";
-            celula.style.height = "50px";
-            celula.style.border = "1px solid #475569";
-            celula.style.display = "flex";
 
             if (mapa[linha][coluna] === 1) {
                 celula.classList.add("obstaculo");
-                celula.style.backgroundColor = "#64748b";
             }
 
             if (mapa[linha][coluna] === 2) {
                 celula.classList.add("partida");
-                celula.style.backgroundColor = "#0284c7";
             }
 
             if (mapa[linha][coluna] === 3) {
                 celula.classList.add("destino");
-                celula.style.backgroundColor = "#16a34a";
             }
 
             cenario.appendChild(celula);
@@ -157,9 +97,7 @@ function criarTabuleiro() {
     }
 }
 
-// =====================================
-// CRIAR PERSONAGENS
-// =====================================
+// PERSONAGENS
 
 function criarPersonagens() {
     const cenario = document.getElementById("cenario");
@@ -172,22 +110,8 @@ function criarPersonagens() {
     elementoDrone.className = "drone";
     elementoDrone.textContent = "🚁";
 
-    [elementoRobo, elementoDrone].forEach(elemento => {
-        elemento.style.position = "absolute";
-        elemento.style.width = "50px";
-        elemento.style.height = "50px";
-        elemento.style.display = "flex";
-        elemento.style.alignItems = "center";
-        elemento.style.justifyContent = "center";
-        elemento.style.pointerEvents = "none";
-    });
-
-    elementoRobo.style.fontSize = "32px";
-    elementoRobo.style.zIndex = "20";
     elementoRobo.style.transition = "top 0.6s linear, left 0.6s linear";
-
-    elementoDrone.style.fontSize = "30px";
-    elementoDrone.style.zIndex = "21";
+    elementoDrone.style.transition = "top 0.9s linear, left 0.9s linear";
 
     cenario.appendChild(elementoRobo);
     cenario.appendChild(elementoDrone);
@@ -195,9 +119,7 @@ function criarPersonagens() {
     atualizarPosicoes();
 }
 
-// =====================================
 // POSIÇÕES
-// =====================================
 
 function atualizarPosicoes() {
     elementoRobo.style.top = `${robo.linha * TAMANHO_CELULA}px`;
@@ -207,9 +129,7 @@ function atualizarPosicoes() {
     elementoDrone.style.left = `${drone.coluna * TAMANHO_CELULA}px`;
 }
 
-// =====================================
 // PAINEL
-// =====================================
 
 function atualizarPainel() {
     document.getElementById("contador-passos").textContent = passos;
@@ -222,9 +142,7 @@ function atualizarStatus(mensagem) {
     document.getElementById("status-texto").textContent = mensagem;
 }
 
-// =====================================
 // MOVIMENTO VÁLIDO
-// =====================================
 
 function movimentoValido(linha, coluna) {
     if (linha < 0 || linha >= TAMANHO) return false;
@@ -233,16 +151,17 @@ function movimentoValido(linha, coluna) {
     return mapa[linha][coluna] !== 1;
 }
 
-// =====================================
 // CAMINHO
-// =====================================
 
 function encontrarCaminho(origem, objetivo) {
     const fila = [[origem.linha, origem.coluna, []]];
     const visitados = new Set();
 
     const direcoes = [
-        [-1, 0], [1, 0], [0, -1], [0, 1]
+        [-1, 0],
+        [1, 0],
+        [0, -1],
+        [0, 1]
     ];
 
     while (fila.length > 0) {
@@ -280,9 +199,7 @@ function encontrarCaminho(origem, objetivo) {
     return [];
 }
 
-// =====================================
 // TECLADO
-// =====================================
 
 function controlarTeclado(evento) {
     const teclas = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"];
@@ -304,9 +221,7 @@ function controlarTeclado(evento) {
     moverRobo(linha, coluna);
 }
 
-// =====================================
 // ROBÔ
-// =====================================
 
 function moverRobo(novaLinha, novaColuna) {
     if (!jogoAtivo || jogoTerminou) return;
@@ -319,10 +234,9 @@ function moverRobo(novaLinha, novaColuna) {
     atualizarPosicoes();
     atualizarPainel();
 
-    // PRIMEIRO VERIFICA SE CHEGOU NA BASE
+    // VERIFICA A VITÓRIA PRIMEIRO
     if (verificarVitoria()) return;
 
-    // DEPOIS VERIFICA A COLISÃO
     verificarColisao();
 }
 
@@ -340,19 +254,13 @@ function moverRoboAutomatico() {
     moverRobo(caminho[0].linha, caminho[0].coluna);
 }
 
-// =====================================
 // DRONE
-// =====================================
 
 function moverDrone() {
     if (!jogoAtivo || jogoTerminou) return;
 
-    // Não deixa o drone interromper uma vitória
-    if (robo.linha === destino.linha &&
-        robo.coluna === destino.coluna) {
-        verificarVitoria();
-        return;
-    }
+    // NÃO PERSEGUE SE O ROBÔ JÁ CHEGOU À BASE
+    if (verificarVitoria()) return;
 
     const caminho = encontrarCaminho(drone, robo);
 
@@ -362,16 +270,17 @@ function moverDrone() {
     drone.coluna = caminho[0].coluna;
 
     atualizarPosicoes();
+
     verificarColisao();
 }
 
-// =====================================
 // VITÓRIA
-// =====================================
 
 function verificarVitoria() {
-    if (robo.linha !== destino.linha ||
-        robo.coluna !== destino.coluna) {
+    if (
+        robo.linha !== destino.linha ||
+        robo.coluna !== destino.coluna
+    ) {
         return false;
     }
 
@@ -382,14 +291,13 @@ function verificarVitoria() {
 
     limparIntervalos();
 
-    atualizarStatus("🏆 WIN! MISSÃO CONCLUÍDA!");
+    atualizarStatus("🏆 MISSÃO CONCLUÍDA!");
 
     const mensagem = document.getElementById("mensagem-vitoria");
 
     mensagem.classList.remove("oculto");
     mensagem.style.display = "block";
 
-    // No piloto automático, reinicia depois de 2 segundos
     if (modoAutomatico) {
         reinicioAutomatico = setTimeout(() => {
             reiniciarJogo(true);
@@ -399,21 +307,15 @@ function verificarVitoria() {
     return true;
 }
 
-// =====================================
 // COLISÃO
-// =====================================
 
 function verificarColisao() {
-    // A vitória sempre tem prioridade
-    if (robo.linha === destino.linha &&
-        robo.coluna === destino.coluna) {
+    if (robo.linha === destino.linha && robo.coluna === destino.coluna) {
         verificarVitoria();
         return;
     }
 
-    if (robo.linha === drone.linha &&
-        robo.coluna === drone.coluna) {
-
+    if (robo.linha === drone.linha && robo.coluna === drone.coluna) {
         colisoes++;
         atualizarPainel();
         terminarJogo();
@@ -439,9 +341,7 @@ function terminarJogo() {
     }
 }
 
-// =====================================
 // SIMULAÇÃO
-// =====================================
 
 function iniciarSimulacao(automatico = false) {
     if (jogoTerminou) return;
@@ -480,9 +380,7 @@ function iniciarAutomatico() {
     iniciarSimulacao(true);
 }
 
-// =====================================
 // PAUSAR
-// =====================================
 
 function pausarJogo() {
     jogoAtivo = false;
@@ -490,9 +388,7 @@ function pausarJogo() {
     atualizarStatus("Simulação pausada.");
 }
 
-// =====================================
 // TEMPORIZADORES
-// =====================================
 
 function limparIntervalos() {
     if (intervaloRobo !== null) {
@@ -511,9 +407,7 @@ function limparIntervalos() {
     }
 }
 
-// =====================================
 // REINICIAR
-// =====================================
 
 function reiniciarJogo(continuarAutomatico = false) {
     limparIntervalos();
