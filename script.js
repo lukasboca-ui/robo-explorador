@@ -19,13 +19,11 @@ const VELOCIDADE_DRONE_FUGA = 850;
 const TEMPO_REINICIO = 2000;
 const TEMPO_ANIMACAO_BATIDA = 400;
 
-// 20% de chance de batida a cada 5 movimentos.
 const CHANCE_ROBO_BATER = 0.20;
 const CHANCE_ROBO_VENCER = 0.50;
 
 const MOVIMENTOS_PARA_SORTEAR_BATIDA = 5;
 
-// Drone acelera 15% por batida, até 60%.
 const AUMENTO_VELOCIDADE_DRONE = 0.15;
 const AUMENTO_MAXIMO_DRONE = 0.60;
 
@@ -89,11 +87,13 @@ let indiceRota = 0;
 let movimentoPendente = false;
 let droneAnterior = null;
 
-// Caminho que o robô já percorreu.
+// Histórico do caminho do robô.
 let caminhoRoboPercorrido = [];
-
-// Próxima posição do caminho que o drone deve seguir.
 let indiceCaminhoDrone = 0;
+
+// NOVO: caminho fixo do drone até o início da trilha.
+let rotaInicialDrone = [];
+let indiceRotaInicialDrone = 0;
 
 // =====================================
 // INICIAR
@@ -712,7 +712,7 @@ function executarMovimentoRobo(novaLinha, novaColuna) {
     robo.linha = novaLinha;
     robo.coluna = novaColuna;
 
-    // Guarda cada posição percorrida pelo robô.
+    // Registra o caminho real percorrido pelo robô.
     if (modoAutomatico && roboVaiVencer) {
         caminhoRoboPercorrido.push({
             linha: robo.linha,
@@ -872,31 +872,31 @@ function encontrarPosicaoDrone() {
 function moverDroneAtrasDoRobo() {
     if (caminhoRoboPercorrido.length === 0) return;
 
-    const inicio = caminhoRoboPercorrido[0];
+    // ETAPA 1:
+    // O drone percorre o caminho fixo até a partida.
+    // Não recalcula o caminho a cada movimento.
 
-    // Primeiro, o drone encontra o ponto de partida do robô.
-    if (
-        drone.linha !== inicio.linha ||
-        drone.coluna !== inicio.coluna
-    ) {
-        const caminhoAteInicio = encontrarCaminho(
-            drone,
-            inicio
-        );
+    if (indiceRotaInicialDrone < rotaInicialDrone.length) {
+        const proximo =
+            rotaInicialDrone[indiceRotaInicialDrone];
 
-        if (caminhoAteInicio.length === 0) return;
-
-        const proximo = caminhoAteInicio[0];
+        droneAnterior = {
+            linha: drone.linha,
+            coluna: drone.coluna
+        };
 
         drone.linha = proximo.linha;
         drone.coluna = proximo.coluna;
 
+        indiceRotaInicialDrone++;
+
         atualizarPosicoes();
         verificarColisao();
 
+        // Chegou ao ponto inicial do robô.
         if (
-            drone.linha === inicio.linha &&
-            drone.coluna === inicio.coluna
+            drone.linha === roboInicial.linha &&
+            drone.coluna === roboInicial.coluna
         ) {
             indiceCaminhoDrone = 1;
         }
@@ -904,7 +904,9 @@ function moverDroneAtrasDoRobo() {
         return;
     }
 
-    // Depois, segue exatamente as posições já percorridas pelo robô.
+    // ETAPA 2:
+    // Segue o rastro exato do robô, na ordem correta.
+
     if (indiceCaminhoDrone >= caminhoRoboPercorrido.length) {
         return;
     }
@@ -1002,13 +1004,11 @@ function moverDronePerseguindo() {
 function moverDrone() {
     if (!jogoAtivo || jogoTerminou) return;
 
-    // Quando o robô deve vencer, o drone segue o trajeto dele.
     if (modoAutomatico && roboVaiVencer) {
         moverDroneAtrasDoRobo();
         return;
     }
 
-    // Quando o drone deve vencer, persegue diretamente o robô.
     moverDronePerseguindo();
 }
 
@@ -1118,6 +1118,12 @@ function terminarJogo() {
 }
 
 // =====================================
+// POSIÇÃO INICIAL DO ROBÔ
+// =====================================
+
+let roboInicial = { linha: 1, coluna: 1 };
+
+// =====================================
 // PREPARAR MAPA MANUAL
 // =====================================
 
@@ -1128,6 +1134,8 @@ function prepararMapaManual() {
     mapa = MAPA_MANUAL.map(linha => [...linha]);
 
     robo = { linha: 0, coluna: 0 };
+    roboInicial = { ...robo };
+
     drone = { linha: 4, coluna: 6 };
     destino = { linha: 9, coluna: 9 };
 
@@ -1141,6 +1149,9 @@ function prepararMapaManual() {
 
     caminhoRoboPercorrido = [];
     indiceCaminhoDrone = 0;
+
+    rotaInicialDrone = [];
+    indiceRotaInicialDrone = 0;
 
     rotaRobo = [];
     indiceRota = 0;
@@ -1162,6 +1173,7 @@ function prepararMapaAutomatico() {
     mapa = gerarLabirinto();
 
     robo = { linha: 1, coluna: 1 };
+    roboInicial = { ...robo };
 
     destino = {
         linha: TAMANHO_AUTO - 2,
@@ -1181,6 +1193,9 @@ function prepararMapaAutomatico() {
 
     caminhoRoboPercorrido = [];
     indiceCaminhoDrone = 0;
+
+    rotaInicialDrone = [];
+    indiceRotaInicialDrone = 0;
 
     rotaRobo = [];
     indiceRota = 0;
@@ -1226,13 +1241,29 @@ function iniciarSimulacao(automatico = false) {
         batidasNestaRodada = 0;
         rodada++;
 
-        // Começa a registrar o caminho do robô nesta rodada.
+        // Registra a posição inicial do robô.
+        roboInicial = { ...robo };
+
         caminhoRoboPercorrido = [{
             linha: robo.linha,
             coluna: robo.coluna
         }];
 
         indiceCaminhoDrone = 0;
+
+        // NOVO:
+        // Calcula uma única rota para o drone chegar à partida.
+        // Ela não será recalculada durante a rodada.
+        if (roboVaiVencer) {
+            rotaInicialDrone = encontrarCaminho(
+                drone,
+                roboInicial
+            );
+        } else {
+            rotaInicialDrone = [];
+        }
+
+        indiceRotaInicialDrone = 0;
 
         atualizarPainel();
 
