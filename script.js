@@ -1,4 +1,3 @@
-
 document.addEventListener("DOMContentLoaded", iniciarJogo);
 
 // =====================================
@@ -18,7 +17,6 @@ const VELOCIDADE_DRONE_FUGA = 950;
 
 const TEMPO_REINICIO = 2000;
 const TEMPO_ANIMACAO_BATIDA = 400;
-const INTERVALO_APOS_BATIDA = 550;
 
 const CHANCE_ROBO_BATER = 0.30;
 const CHANCE_ROBO_VENCER = 0.50;
@@ -68,6 +66,7 @@ let roboVaiVencer = true;
 
 let intervaloRobo = null;
 let intervaloDrone = null;
+let temporizadorRobo = null;
 let reinicioAutomatico = null;
 let temporizadorBatida = null;
 let temporizadorLiberarRobo = null;
@@ -301,6 +300,20 @@ function encontrarCaminho(origem, objetivo) {
     const chaveOrigem =
         `${origem.linha},${origem.coluna}`;
 
+    const chaveObjetivo =
+        `${objetivo.linha},${objetivo.coluna}`;
+
+    if (
+        origem.linha === objetivo.linha &&
+        origem.coluna === objetivo.coluna
+    ) {
+        return [];
+    }
+
+    if (!movimentoValido(objetivo.linha, objetivo.coluna)) {
+        return [];
+    }
+
     visitados.add(chaveOrigem);
 
     const direcoes = [
@@ -311,7 +324,6 @@ function encontrarCaminho(origem, objetivo) {
     ];
 
     let indice = 0;
-    let encontrou = false;
 
     while (indice < fila.length) {
         const atual = fila[indice++];
@@ -320,7 +332,6 @@ function encontrarCaminho(origem, objetivo) {
             atual.linha === objetivo.linha &&
             atual.coluna === objetivo.coluna
         ) {
-            encontrou = true;
             break;
         }
 
@@ -350,12 +361,11 @@ function encontrarCaminho(origem, objetivo) {
         }
     }
 
-    if (!encontrou) return [];
+    if (!visitados.has(chaveObjetivo)) return [];
 
     const caminho = [];
 
-    let chaveAtual =
-        `${objetivo.linha},${objetivo.coluna}`;
+    let chaveAtual = chaveObjetivo;
 
     while (chaveAtual !== chaveOrigem) {
         const [linha, coluna] =
@@ -554,6 +564,23 @@ function controlarTeclado(evento) {
 }
 
 // =====================================
+// AGENDAR PRÓXIMO MOVIMENTO DO ROBÔ
+// =====================================
+
+function agendarProximoMovimentoRobo(tempo = VELOCIDADE_ROBO) {
+    if (!jogoAtivo || jogoTerminou || !modoAutomatico) return;
+
+    if (temporizadorRobo !== null) {
+        clearTimeout(temporizadorRobo);
+    }
+
+    temporizadorRobo = setTimeout(() => {
+        temporizadorRobo = null;
+        moverRoboAutomatico();
+    }, tempo);
+}
+
+// =====================================
 // ANIMAÇÃO DA BATIDA
 // =====================================
 
@@ -580,21 +607,23 @@ function roboBateuNaParede(novaLinha, novaColuna, aoConcluir) {
 
         elementoRobo.classList.remove("bateu-parede");
 
-        // O robô anda somente para o próximo bloco.
-        // A transição CSS normal continua ativa.
         const moveu = executarMovimentoRobo(
             novaLinha,
             novaColuna
         );
 
         if (moveu && typeof aoConcluir === "function") {
-            // Aguarda o mesmo intervalo antes de liberar
-            // o próximo passo automático.
             temporizadorLiberarRobo = setTimeout(() => {
                 temporizadorLiberarRobo = null;
                 movimentoPendente = false;
+
                 aoConcluir();
-            }, INTERVALO_APOS_BATIDA);
+
+                // Só agenda outro movimento depois que
+                // o movimento após a batida terminou.
+                agendarProximoMovimentoRobo();
+
+            }, VELOCIDADE_ROBO);
 
         } else {
             movimentoPendente = false;
@@ -681,6 +710,8 @@ function moverRoboAutomatico() {
     if (!movimentoValido(proximo.linha, proximo.coluna)) {
         rotaRobo = encontrarCaminho(robo, destino);
         indiceRota = 0;
+
+        agendarProximoMovimentoRobo();
         return;
     }
 
@@ -698,7 +729,14 @@ function moverRoboAutomatico() {
 
     if (resultado === true) {
         indiceRota++;
+
+        if (!jogoTerminou) {
+            agendarProximoMovimentoRobo();
+        }
     }
+
+    // Se resultado for "pendente", a própria função
+    // da batida agenda o próximo movimento.
 }
 
 // =====================================
@@ -711,13 +749,6 @@ function encontrarPosicaoDrone() {
     for (let linha = 1; linha < tamanho - 1; linha++) {
         for (let coluna = 1; coluna < tamanho - 1; coluna++) {
             if (mapa[linha][coluna] !== 0) continue;
-
-            if (
-                linha === destino.linha &&
-                coluna === destino.coluna
-            ) {
-                continue;
-            }
 
             if (
                 linha === robo.linha &&
@@ -801,13 +832,6 @@ function moverDroneLivre() {
         }
 
         if (
-            linha === destino.linha &&
-            coluna === destino.coluna
-        ) {
-            continue;
-        }
-
-        if (
             droneAnterior &&
             linha === droneAnterior.linha &&
             coluna === droneAnterior.coluna
@@ -835,13 +859,6 @@ function moverDroneLivre() {
             if (
                 linha === robo.linha &&
                 coluna === robo.coluna
-            ) {
-                continue;
-            }
-
-            if (
-                linha === destino.linha &&
-                coluna === destino.coluna
             ) {
                 continue;
             }
@@ -879,9 +896,49 @@ function moverDrone() {
         return;
     }
 
+    // Calcula novamente o caminho a cada movimento.
+    // Assim o drone não fica preso seguindo uma rota antiga.
     const rotaAteRobo = encontrarCaminho(drone, robo);
 
-    if (rotaAteRobo.length === 0) return;
+    if (rotaAteRobo.length === 0) {
+        // Se não encontrar caminho, procura uma célula
+        // vizinha que continue sendo acessível.
+        const alternativas = embaralhar([
+            [-1, 0],
+            [1, 0],
+            [0, -1],
+            [0, 1]
+        ]);
+
+        for (const [dl, dc] of alternativas) {
+            const linha = drone.linha + dl;
+            const coluna = drone.coluna + dc;
+
+            if (!movimentoValido(linha, coluna)) continue;
+
+            const caminhoAlternativo = encontrarCaminho(
+                { linha, coluna },
+                robo
+            );
+
+            if (caminhoAlternativo.length > 0 ||
+                (linha === robo.linha && coluna === robo.coluna)) {
+                droneAnterior = {
+                    linha: drone.linha,
+                    coluna: drone.coluna
+                };
+
+                drone.linha = linha;
+                drone.coluna = coluna;
+
+                atualizarPosicoes();
+                verificarColisao();
+                return;
+            }
+        }
+
+        return;
+    }
 
     const proximo = rotaAteRobo[0];
 
@@ -1117,10 +1174,9 @@ function iniciarSimulacao(automatico = false) {
         elementoDrone.style.transition =
             "top 0.75s linear, left 0.75s linear";
 
-        intervaloRobo = setInterval(
-            moverRoboAutomatico,
-            VELOCIDADE_ROBO
-        );
+        // Agora o robô usa um único agendamento por vez.
+        // Não existe mais setInterval disputando com a batida.
+        agendarProximoMovimentoRobo(100);
 
         intervaloDrone = setInterval(
             moverDrone,
@@ -1197,6 +1253,11 @@ function limparIntervalos() {
     if (intervaloRobo !== null) {
         clearInterval(intervaloRobo);
         intervaloRobo = null;
+    }
+
+    if (temporizadorRobo !== null) {
+        clearTimeout(temporizadorRobo);
+        temporizadorRobo = null;
     }
 
     if (intervaloDrone !== null) {
