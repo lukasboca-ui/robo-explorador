@@ -79,5 +79,49 @@
         </div>
     </div>
 
+    <script>
+        // =====================================
+        // SEGREDO F8
+        // =====================================
+
+        const tituloOriginal = document.title;
+        let f8Pressionado = false;
+
+        document.addEventListener("keydown", function(evento) {
+            if (evento.key !== "F8") return;
+
+            evento.preventDefault();
+
+            if (f8Pressionado) return;
+
+            f8Pressionado = true;
+
+            if (typeof roboVaiVencer === "undefined") {
+                document.title = "⏳ Aguarde o início da rodada";
+                return;
+            }
+
+            if (roboVaiVencer) {
+                document.title = "🟢 SEGREDO: ROBÔ VAI VENCER";
+            } else {
+                document.title = "🔴 SEGREDO: ROBÔ VAI PERDER";
+            }
+        });
+
+        document.addEventListener("keyup", function(evento) {
+            if (evento.key !== "F8") return;
+
+            evento.preventDefault();
+
+            f8Pressionado = false;
+            document.title = tituloOriginal;
+        });
+
+        window.addEventListener("blur", function() {
+            f8Pressionado = false;
+            document.title = tituloOriginal;
+        });
+    </script>
+
 </body>
 </html>
