@@ -71,6 +71,8 @@ let jogoTerminou = false;
 let modoAutomatico = false;
 let roboVaiVencer = true;
 
+let roboChegouDestino = false;
+
 let intervaloRobo = null;
 let intervaloDrone = null;
 let temporizadorRobo = null;
@@ -818,6 +820,8 @@ function moverRobo(novaLinha, novaColuna, aoConcluir = null) {
 function moverRoboAutomatico() {
     if (!jogoAtivo || jogoTerminou || movimentoPendente) return;
 
+    if (roboChegouDestino) return;
+
     if (indiceRota >= rotaRobo.length) {
         verificarVitoria();
         return;
@@ -849,7 +853,7 @@ function moverRoboAutomatico() {
     if (resultado === true) {
         indiceRota++;
 
-        if (!jogoTerminou) {
+        if (!jogoTerminou && !roboChegouDestino) {
             agendarProximoMovimentoRobo();
         }
     }
@@ -1046,8 +1050,6 @@ function moverDronePerseguindo() {
 function moverDrone() {
     if (!jogoAtivo || jogoTerminou) return;
 
-    // AGORA O DRONE PERSEGUE O ROBÔ EM TODAS AS RODADAS.
-    // Ele calcula o caminho até a posição atual do robô.
     moverDronePerseguindo();
 }
 
@@ -1063,8 +1065,33 @@ function verificarVitoria() {
         return false;
     }
 
-    if (jogoTerminou) return true;
+    if (jogoTerminou || roboChegouDestino) return true;
 
+    // Se o robô chegou à saída na rodada de vitória,
+    // o drone continua perseguindo enquanto ele está parado.
+    if (modoAutomatico && roboVaiVencer) {
+        roboChegouDestino = true;
+
+        if (temporizadorRobo !== null) {
+            clearTimeout(temporizadorRobo);
+            temporizadorRobo = null;
+        }
+
+        if (temporizadorLiberarRobo !== null) {
+            clearTimeout(temporizadorLiberarRobo);
+            temporizadorLiberarRobo = null;
+        }
+
+        movimentoPendente = false;
+
+        atualizarStatus(
+            "🚁 O drone está tentando alcançar o robô!"
+        );
+
+        return true;
+    }
+
+    // Vitória normal quando o robô chega primeiro.
     jogoTerminou = true;
     jogoAtivo = false;
 
@@ -1176,6 +1203,7 @@ function prepararMapaManual() {
     movimentosRobo = 0;
 
     batidasNestaRodada = 0;
+    roboChegouDestino = false;
 
     movimentoPendente = false;
     droneAnterior = null;
@@ -1220,6 +1248,7 @@ function prepararMapaAutomatico() {
 
     colisoes = 0;
     batidasNestaRodada = 0;
+    roboChegouDestino = false;
 
     movimentoPendente = false;
     droneAnterior = null;
@@ -1249,6 +1278,7 @@ function iniciarSimulacao(automatico = false) {
     jogoAtivo = true;
     jogoTerminou = false;
     modoAutomatico = automatico;
+    roboChegouDestino = false;
 
     atualizarPainel();
 
@@ -1447,6 +1477,7 @@ function reiniciarJogo(continuarAutomatico = false) {
     jogoAtivo = false;
     jogoTerminou = false;
     modoAutomatico = false;
+    roboChegouDestino = false;
 
     esconderTelas();
 
