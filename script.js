@@ -184,7 +184,7 @@ function criarPersonagens() {
 
     elementoRobo.style.fontSize = "32px";
     elementoRobo.style.zIndex = "20";
-    elementoRobo.style.transition = "top 0.3s linear, left 0.3s linear";
+    elementoRobo.style.transition = "top 0.6s linear, left 0.6s linear";
 
     elementoDrone.style.fontSize = "30px";
     elementoDrone.style.zIndex = "21";
@@ -319,8 +319,10 @@ function moverRobo(novaLinha, novaColuna) {
     atualizarPosicoes();
     atualizarPainel();
 
+    // PRIMEIRO VERIFICA SE CHEGOU NA BASE
     if (verificarVitoria()) return;
 
+    // DEPOIS VERIFICA A COLISÃO
     verificarColisao();
 }
 
@@ -345,6 +347,13 @@ function moverRoboAutomatico() {
 function moverDrone() {
     if (!jogoAtivo || jogoTerminou) return;
 
+    // Não deixa o drone interromper uma vitória
+    if (robo.linha === destino.linha &&
+        robo.coluna === destino.coluna) {
+        verificarVitoria();
+        return;
+    }
+
     const caminho = encontrarCaminho(drone, robo);
 
     if (caminho.length === 0) return;
@@ -361,23 +370,30 @@ function moverDrone() {
 // =====================================
 
 function verificarVitoria() {
-    if (robo.linha !== destino.linha || robo.coluna !== destino.coluna) {
+    if (robo.linha !== destino.linha ||
+        robo.coluna !== destino.coluna) {
         return false;
     }
+
+    if (jogoTerminou) return true;
 
     jogoTerminou = true;
     jogoAtivo = false;
 
     limparIntervalos();
 
-    atualizarStatus("Missão concluída!");
+    atualizarStatus("🏆 WIN! MISSÃO CONCLUÍDA!");
 
     const mensagem = document.getElementById("mensagem-vitoria");
+
     mensagem.classList.remove("oculto");
     mensagem.style.display = "block";
 
+    // No piloto automático, reinicia depois de 2 segundos
     if (modoAutomatico) {
-        reinicioAutomatico = setTimeout(() => reiniciarJogo(true), TEMPO_REINICIO);
+        reinicioAutomatico = setTimeout(() => {
+            reiniciarJogo(true);
+        }, TEMPO_REINICIO);
     }
 
     return true;
@@ -388,7 +404,16 @@ function verificarVitoria() {
 // =====================================
 
 function verificarColisao() {
-    if (robo.linha === drone.linha && robo.coluna === drone.coluna) {
+    // A vitória sempre tem prioridade
+    if (robo.linha === destino.linha &&
+        robo.coluna === destino.coluna) {
+        verificarVitoria();
+        return;
+    }
+
+    if (robo.linha === drone.linha &&
+        robo.coluna === drone.coluna) {
+
         colisoes++;
         atualizarPainel();
         terminarJogo();
@@ -408,7 +433,9 @@ function terminarJogo() {
     document.getElementById("tela-game-over").style.display = "flex";
 
     if (modoAutomatico) {
-        reinicioAutomatico = setTimeout(() => reiniciarJogo(true), TEMPO_REINICIO);
+        reinicioAutomatico = setTimeout(() => {
+            reiniciarJogo(true);
+        }, TEMPO_REINICIO);
     }
 }
 
@@ -425,13 +452,24 @@ function iniciarSimulacao(automatico = false) {
     modoAutomatico = automatico;
 
     atualizarPainel();
-    atualizarStatus(automatico ? "Piloto automático ativado!" : "Simulação iniciada!");
+
+    atualizarStatus(
+        automatico
+            ? "Piloto automático ativado!"
+            : "Simulação iniciada!"
+    );
 
     if (automatico) {
-        intervaloRobo = setInterval(moverRoboAutomatico, VELOCIDADE_ROBO);
+        intervaloRobo = setInterval(
+            moverRoboAutomatico,
+            VELOCIDADE_ROBO
+        );
     }
 
-    intervaloDrone = setInterval(moverDrone, VELOCIDADE_DRONE);
+    intervaloDrone = setInterval(
+        moverDrone,
+        VELOCIDADE_DRONE
+    );
 }
 
 function iniciarManual() {
