@@ -1,13 +1,15 @@
 
 document.addEventListener("DOMContentLoaded", iniciarJogo);
 
+// =====================================
 // CONFIGURAÇÕES
+// =====================================
 
 const TAMANHO = 10;
 const TAMANHO_CELULA = 50;
 
 const VELOCIDADE_ROBO = 650;
-const VELOCIDADE_DRONE = 900;
+const VELOCIDADE_DRONE = 600;
 const TEMPO_REINICIO = 2000;
 
 const MAPA_INICIAL = [
@@ -42,7 +44,39 @@ let reinicioAutomatico = null;
 let elementoRobo;
 let elementoDrone;
 
-// INICIAR JOGO
+// =====================================
+// TESTE DE ERRO NA TELA
+// =====================================
+
+function mostrarErro(mensagem) {
+    let aviso = document.getElementById("aviso-teste");
+
+    if (!aviso) {
+        aviso = document.createElement("div");
+        aviso.id = "aviso-teste";
+        aviso.style.position = "fixed";
+        aviso.style.bottom = "10px";
+        aviso.style.left = "10px";
+        aviso.style.right = "10px";
+        aviso.style.padding = "15px";
+        aviso.style.background = "#7f1d1d";
+        aviso.style.color = "white";
+        aviso.style.zIndex = "100000";
+        aviso.style.borderRadius = "8px";
+        aviso.style.fontWeight = "bold";
+        document.body.appendChild(aviso);
+    }
+
+    aviso.textContent = mensagem;
+}
+
+window.addEventListener("error", function(evento) {
+    mostrarErro("ERRO NO JAVASCRIPT: " + evento.message);
+});
+
+// =====================================
+// INICIAR
+// =====================================
 
 function iniciarJogo() {
     try {
@@ -64,20 +98,35 @@ function iniciarJogo() {
         atualizarStatus("Aguardando início...");
 
     } catch (erro) {
+        mostrarErro("ERRO AO INICIAR: " + erro.message);
         console.error(erro);
-        alert("Erro ao iniciar o jogo: " + erro.message);
     }
 }
 
-// TABULEIRO
+// =====================================
+// CRIAR TABULEIRO
+// =====================================
 
 function criarTabuleiro() {
     const cenario = document.getElementById("cenario");
+
+    if (!cenario) {
+        throw new Error("Elemento #cenario não encontrado!");
+    }
+
     cenario.innerHTML = "";
+
+    cenario.style.position = "relative";
+    cenario.style.display = "grid";
+    cenario.style.gridTemplateColumns = `repeat(${TAMANHO}, ${TAMANHO_CELULA}px)`;
+    cenario.style.gridTemplateRows = `repeat(${TAMANHO}, ${TAMANHO_CELULA}px)`;
+    cenario.style.width = "508px";
+    cenario.style.height = "508px";
 
     for (let linha = 0; linha < TAMANHO; linha++) {
         for (let coluna = 0; coluna < TAMANHO; coluna++) {
             const celula = document.createElement("div");
+
             celula.className = "celula";
 
             if (mapa[linha][coluna] === 1) {
@@ -97,7 +146,9 @@ function criarTabuleiro() {
     }
 }
 
-// PERSONAGENS
+// =====================================
+// CRIAR PERSONAGENS
+// =====================================
 
 function criarPersonagens() {
     const cenario = document.getElementById("cenario");
@@ -110,16 +161,15 @@ function criarPersonagens() {
     elementoDrone.className = "drone";
     elementoDrone.textContent = "🚁";
 
-    elementoRobo.style.transition = "top 0.6s linear, left 0.6s linear";
-    elementoDrone.style.transition = "top 0.9s linear, left 0.9s linear";
-
     cenario.appendChild(elementoRobo);
     cenario.appendChild(elementoDrone);
 
     atualizarPosicoes();
 }
 
+// =====================================
 // POSIÇÕES
+// =====================================
 
 function atualizarPosicoes() {
     elementoRobo.style.top = `${robo.linha * TAMANHO_CELULA}px`;
@@ -129,7 +179,9 @@ function atualizarPosicoes() {
     elementoDrone.style.left = `${drone.coluna * TAMANHO_CELULA}px`;
 }
 
+// =====================================
 // PAINEL
+// =====================================
 
 function atualizarPainel() {
     document.getElementById("contador-passos").textContent = passos;
@@ -142,7 +194,9 @@ function atualizarStatus(mensagem) {
     document.getElementById("status-texto").textContent = mensagem;
 }
 
+// =====================================
 // MOVIMENTO VÁLIDO
+// =====================================
 
 function movimentoValido(linha, coluna) {
     if (linha < 0 || linha >= TAMANHO) return false;
@@ -151,17 +205,16 @@ function movimentoValido(linha, coluna) {
     return mapa[linha][coluna] !== 1;
 }
 
+// =====================================
 // CAMINHO
+// =====================================
 
 function encontrarCaminho(origem, objetivo) {
     const fila = [[origem.linha, origem.coluna, []]];
     const visitados = new Set();
 
     const direcoes = [
-        [-1, 0],
-        [1, 0],
-        [0, -1],
-        [0, 1]
+        [-1, 0], [1, 0], [0, -1], [0, 1]
     ];
 
     while (fila.length > 0) {
@@ -199,7 +252,9 @@ function encontrarCaminho(origem, objetivo) {
     return [];
 }
 
+// =====================================
 // TECLADO
+// =====================================
 
 function controlarTeclado(evento) {
     const teclas = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"];
@@ -221,7 +276,9 @@ function controlarTeclado(evento) {
     moverRobo(linha, coluna);
 }
 
+// =====================================
 // ROBÔ
+// =====================================
 
 function moverRobo(novaLinha, novaColuna) {
     if (!jogoAtivo || jogoTerminou) return;
@@ -253,7 +310,9 @@ function moverRoboAutomatico() {
     moverRobo(caminho[0].linha, caminho[0].coluna);
 }
 
+// =====================================
 // DRONE
+// =====================================
 
 function moverDrone() {
     if (!jogoAtivo || jogoTerminou) return;
@@ -271,7 +330,9 @@ function moverDrone() {
     verificarColisao();
 }
 
-// TELA DE VITÓRIA
+// =====================================
+// VITÓRIA
+// =====================================
 
 function verificarVitoria() {
     if (
@@ -290,48 +351,32 @@ function verificarVitoria() {
 
     atualizarStatus("🏆 MISSÃO CONCLUÍDA!");
 
-    let mensagem = document.getElementById("mensagem-vitoria");
+    const mensagem = document.getElementById("mensagem-vitoria");
 
     if (!mensagem) {
-        mensagem = document.createElement("div");
-        mensagem.id = "mensagem-vitoria";
-        mensagem.innerHTML = `
-            <h2>🎉 MISSÃO CONCLUÍDA!</h2>
-            <p>O robô chegou à base de recarga!</p>
-            <button id="btn-jogar-novamente">Jogar novamente</button>
-        `;
-        document.body.appendChild(mensagem);
-
-        mensagem.querySelector("button").addEventListener("click", reiniciarJogo);
-    } else {
-        document.body.appendChild(mensagem);
+        mostrarErro("Não encontrei o elemento mensagem-vitoria no HTML!");
+        return true;
     }
 
+    // MOSTRA A TELA INTEIRA
     mensagem.classList.remove("oculto");
 
-    Object.assign(mensagem.style, {
-        position: "fixed",
-        inset: "0",
-        zIndex: "1000000",
-        display: "flex",
-        flexDirection: "column",
-        justifyContent: "center",
-        alignItems: "center",
-        background: "rgba(0, 0, 0, 0.95)",
-        color: "white",
-        textAlign: "center",
-        padding: "20px",
-        borderRadius: "0"
-    });
-
-    mensagem.querySelector("h2").style.cssText =
-        "color:#4ade80;font-size:38px;margin-bottom:15px;";
-
-    mensagem.querySelector("p").style.cssText =
-        "font-size:20px;margin-bottom:25px;";
-
-    mensagem.querySelector("button").style.cssText =
-        "background:#16a34a;padding:15px 25px;font-size:17px;border:0;border-radius:8px;color:white;font-weight:bold;cursor:pointer;";
+    mensagem.style.setProperty("position", "fixed", "important");
+    mensagem.style.setProperty("top", "0", "important");
+    mensagem.style.setProperty("right", "0", "important");
+    mensagem.style.setProperty("bottom", "0", "important");
+    mensagem.style.setProperty("left", "0", "important");
+    mensagem.style.setProperty("width", "100vw", "important");
+    mensagem.style.setProperty("height", "100vh", "important");
+    mensagem.style.setProperty("z-index", "1000000", "important");
+    mensagem.style.setProperty("display", "flex", "important");
+    mensagem.style.setProperty("flex-direction", "column", "important");
+    mensagem.style.setProperty("justify-content", "center", "important");
+    mensagem.style.setProperty("align-items", "center", "important");
+    mensagem.style.setProperty("background", "rgba(0, 0, 0, 0.96)", "important");
+    mensagem.style.setProperty("color", "white", "important");
+    mensagem.style.setProperty("text-align", "center", "important");
+    mensagem.style.setProperty("padding", "20px", "important");
 
     if (modoAutomatico) {
         reinicioAutomatico = setTimeout(() => {
@@ -342,7 +387,9 @@ function verificarVitoria() {
     return true;
 }
 
+// =====================================
 // COLISÃO
+// =====================================
 
 function verificarColisao() {
     if (robo.linha === destino.linha && robo.coluna === destino.coluna) {
@@ -376,7 +423,9 @@ function terminarJogo() {
     }
 }
 
+// =====================================
 // SIMULAÇÃO
+// =====================================
 
 function iniciarSimulacao(automatico = false) {
     if (jogoTerminou) return;
@@ -415,7 +464,9 @@ function iniciarAutomatico() {
     iniciarSimulacao(true);
 }
 
+// =====================================
 // PAUSAR
+// =====================================
 
 function pausarJogo() {
     jogoAtivo = false;
@@ -423,7 +474,9 @@ function pausarJogo() {
     atualizarStatus("Simulação pausada.");
 }
 
+// =====================================
 // TEMPORIZADORES
+// =====================================
 
 function limparIntervalos() {
     if (intervaloRobo !== null) {
@@ -442,7 +495,9 @@ function limparIntervalos() {
     }
 }
 
+// =====================================
 // REINICIAR
+// =====================================
 
 function reiniciarJogo(continuarAutomatico = false) {
     limparIntervalos();
@@ -466,7 +521,7 @@ function reiniciarJogo(continuarAutomatico = false) {
 
     if (mensagem) {
         mensagem.classList.add("oculto");
-        mensagem.style.display = "none";
+        mensagem.style.removeProperty("display");
     }
 
     criarTabuleiro();

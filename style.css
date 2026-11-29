@@ -140,27 +140,26 @@ button:hover {
 #robo {
     z-index: 20;
     font-size: 32px;
-    transition: top 0.6s linear, left 0.6s linear;
+    transition: top 0.3s linear, left 0.3s linear;
 }
 
 .drone {
     z-index: 21;
     font-size: 30px;
     filter: drop-shadow(0 0 5px orange);
-    transition: top 0.9s linear, left 0.9s linear !important;
+    transition: top 0.45s linear, left 0.45s linear !important;
 }
 
 /* TELA DE VITÓRIA */
-
 #mensagem-vitoria {
     position: fixed;
     inset: 0;
-    z-index: 100000;
-    display: flex;
+    z-index: 1000000;
+    display: none;
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    background: rgba(0, 0, 0, 0.92);
+    background: rgba(0, 0, 0, 0.95);
     color: white;
     text-align: center;
     padding: 20px;
@@ -189,7 +188,6 @@ button:hover {
 }
 
 /* TELA DE DERROTA */
-
 #tela-game-over {
     position: fixed;
     inset: 0;
